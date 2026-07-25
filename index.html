@@ -417,6 +417,33 @@
 
 <script>
 (function(){
+  if (typeof window.storage === 'undefined') {
+    window.storage = {
+      async get(key, shared){
+        const k = (shared ? 'shared:' : 'p:') + key;
+        const raw = localStorage.getItem(k);
+        if (raw === null) throw new Error('key not found: ' + key);
+        return { key, value: raw, shared: !!shared };
+      },
+      async set(key, value, shared){
+        const k = (shared ? 'shared:' : 'p:') + key;
+        localStorage.setItem(k, value);
+        return { key, value, shared: !!shared };
+      },
+      async delete(key, shared){
+        const k = (shared ? 'shared:' : 'p:') + key;
+        localStorage.removeItem(k);
+        return { key, deleted:true, shared: !!shared };
+      },
+      async list(prefix, shared){
+        const pre = (shared ? 'shared:' : 'p:') + (prefix||'');
+        const keys = Object.keys(localStorage).filter(k=>k.startsWith(pre)).map(k=>k.slice((shared?'shared:':'p:').length));
+        return { keys, prefix, shared: !!shared };
+      }
+    };
+  }
+})();
+(function(){
   const SUBJECTS = {
     bm: { id:'bm', name:'Business Math', exam:'Exam ~Oct 1', chapters:[
         {name:'Matrix', videos:6},
@@ -491,17 +518,26 @@
   let state = null;
 
   async function loadState(){
-    try{
-      const res = await window.storage.get(STORAGE_KEY, false);
-      if(res && res.value){
-        state = JSON.parse(res.value);
-      } else {
-        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-        await persist();
+    let loaded = false;
+    for(let attempt=0; attempt<2 && !loaded; attempt++){
+      try{
+        const res = await window.storage.get(STORAGE_KEY, false);
+        if(res && res.value){
+          state = JSON.parse(res.value);
+          loaded = true;
+        } else {
+          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          loaded = true;
+          await persist();
+        }
+      }catch(e){
+        console.warn('storage.get failed, attempt', attempt+1, e);
+        if(attempt === 1){
+          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        } else {
+          await new Promise(r=>setTimeout(r, 400));
+        }
       }
-    }catch(e){
-      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      try{ await persist(); }catch(e2){ console.error('init save failed', e2); }
     }
     render();
   }
