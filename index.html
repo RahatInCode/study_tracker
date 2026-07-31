@@ -1,1068 +1,1304 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Study Passbook</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --paper:#F1E8D0;
-    --paper-deep:#EADFC1;
-    --card:#FBF6E9;
-    --rule:#C9B98E;
-    --rule-red:#B0554A;
-    --ink:#20293F;
-    --ink-soft:#4B5470;
-    --brass:#A07C2E;
-    --brass-deep:#8A6A24;
-    --red:#9C3B2E;
-    --green:#3E6B4F;
-    --shadow: 0 1px 2px rgba(32,41,63,0.06), 0 4px 14px rgba(32,41,63,0.08);
-  }
-  *{box-sizing:border-box;}
-  body{
-    margin:0;
-    background:
-      repeating-linear-gradient(var(--paper) 0px, var(--paper) 27px, var(--rule) 28px),
-      var(--paper);
-    background-position: 0 90px;
-    color:var(--ink);
-    font-family:'Inter', sans-serif;
-    padding:0 0 60px 0;
-    min-height:100vh;
-  }
-  .rule-margin{
-    position:fixed;
-    top:0; bottom:0; left:38px;
-    width:2px;
-    background:var(--rule-red);
-    opacity:0.35;
-    z-index:0;
-  }
-  .wrap{
-    max-width:720px;
-    margin:0 auto;
-    padding:28px 20px 0 52px;
-    position:relative;
-    z-index:1;
-  }
-  header.cover{
-    background:var(--ink);
-    color:var(--paper);
-    border-radius:10px;
-    padding:26px 24px 22px;
-    box-shadow:var(--shadow);
-    position:relative;
-    overflow:hidden;
-    border:1px solid #14192a;
-  }
-  header.cover::before{
-    content:"";
-    position:absolute; inset:6px;
-    border:1px solid rgba(241,232,208,0.25);
-    border-radius:6px;
-    pointer-events:none;
-  }
-  .cover-eyebrow{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
-    letter-spacing:.14em;
-    text-transform:uppercase;
-    color:#C9B98E;
-    margin:0 0 6px;
-  }
-  .cover-title{
-    font-family:'Fraunces', serif;
-    font-weight:700;
-    font-size:28px;
-    margin:0;
-    letter-spacing:.01em;
-  }
-  .cover-sub{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    color:#C9B98E;
-    margin-top:8px;
-  }
-  .stamp{
-    position:absolute;
-    top:20px; right:20px;
-    border:2px solid var(--red);
-    color:var(--red);
-    background:rgba(156,59,46,0.08);
-    border-radius:6px;
-    padding:8px 12px;
-    transform:rotate(6deg);
-    font-family:'IBM Plex Mono', monospace;
-    text-align:center;
-    line-height:1.1;
-  }
-  .stamp .n{ font-size:22px; font-weight:600; }
-  .stamp .l{ font-size:9px; letter-spacing:.08em; text-transform:uppercase; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Study Passbook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --paper: #F1E8D0;
+      --paper-deep: #EADFC1;
+      --card: #FBF6E9;
+      --rule: #C9B98E;
+      --rule-red: #B0554A;
+      --ink: #20293F;
+      --ink-soft: #4B5470;
+      --brass: #A07C2E;
+      --brass-deep: #8A6A24;
+      --red: #9C3B2E;
+      --green: #3E6B4F;
+      --shadow: 0 1px 2px rgba(32, 41, 63, 0.06), 0 4px 14px rgba(32, 41, 63, 0.08);
+    }
 
-  .card{
-    background:var(--card);
-    border:1px solid var(--rule);
-    border-radius:8px;
-    padding:20px;
-    margin-top:18px;
-    box-shadow:var(--shadow);
-  }
-  .card h2{
-    font-family:'Fraunces', serif;
-    font-size:16px;
-    margin:0 0 4px;
-    display:flex;
-    align-items:baseline;
-    gap:8px;
-  }
-  .card h2 .idx{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
-    color:var(--brass-deep);
-    border:1px solid var(--brass-deep);
-    border-radius:3px;
-    padding:1px 5px;
-  }
-  .card .hint{
-    font-size:12px;
-    color:var(--ink-soft);
-    margin:0 0 14px;
-  }
+    * {
+      box-sizing: border-box;
+    }
 
-  /* Today entry */
-  .today-date{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    color:var(--ink-soft);
-    margin-bottom:14px;
-  }
-  .task-row{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:10px;
-    padding:12px 0;
-    border-top:1px dashed var(--rule);
-  }
-  .task-row:first-of-type{ border-top:none; }
-  .task-left{ flex:1; min-width:0; }
-  .task-subject{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:10px;
-    letter-spacing:.08em;
-    text-transform:uppercase;
-    color:var(--brass-deep);
-    margin-bottom:2px;
-  }
-  .task-desc{ font-size:14px; }
-  .task-desc b{ font-weight:600; }
-  .task-time{ font-size:12px; color:var(--ink-soft); margin-top:2px;}
-  .btn{
-    border:none;
-    border-radius:6px;
-    padding:9px 14px;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    cursor:pointer;
-    white-space:nowrap;
-  }
-  .btn-primary{ background:var(--ink); color:var(--paper); }
-  .btn-primary:hover{ background:#151b2c; }
-  .btn-ghost{
-    background:transparent;
-    border:1px solid var(--rule);
-    color:var(--ink-soft);
-    padding:6px 9px;
-  }
-  .btn-done{ background:var(--green); color:#fff; }
-  .btn-row{ display:flex; gap:6px; align-items:center; }
-  .all-done{
-    text-align:center;
-    padding:14px 0 4px;
-    color:var(--green);
-    font-family:'IBM Plex Mono', monospace;
-    font-size:13px;
-  }
+    body {
+      margin: 0;
+      background:
+        repeating-linear-gradient(var(--paper) 0px, var(--paper) 27px, var(--rule) 28px),
+        var(--paper);
+      background-position: 0 90px;
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      padding: 0 0 60px 0;
+      min-height: 100vh;
+    }
 
-  .field{ margin-top:14px; }
-  .field label{
-    display:block;
-    font-size:11px;
-    text-transform:uppercase;
-    letter-spacing:.06em;
-    color:var(--ink-soft);
-    margin-bottom:5px;
-    font-family:'IBM Plex Mono', monospace;
-  }
-  .field input, .field textarea{
-    width:100%;
-    border:1px solid var(--rule);
-    border-radius:5px;
-    background:#fff;
-    padding:9px 10px;
-    font-family:'Inter', sans-serif;
-    font-size:13px;
-    color:var(--ink);
-  }
-  .field textarea{ min-height:56px; resize:vertical; }
-  .save-line{ display:flex; justify-content:flex-end; margin-top:12px; gap:8px; align-items:center;}
-  .save-note{ font-size:11px; color:var(--ink-soft); font-family:'IBM Plex Mono', monospace; }
+    .rule-margin {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 38px;
+      width: 2px;
+      background: var(--rule-red);
+      opacity: 0.35;
+      z-index: 0;
+    }
 
-  /* Ledger */
-  .subj-block{ margin-bottom:20px; }
-  .subj-block:last-child{ margin-bottom:0; }
-  .subj-head{
-    display:flex; justify-content:space-between; align-items:baseline;
-    margin-bottom:6px;
-  }
-  .subj-name{ font-weight:600; font-size:14px; }
-  .subj-exam{ font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--ink-soft); }
-  .subj-balance{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    color:var(--brass-deep);
-  }
-  .bar{
-    height:8px; border-radius:4px;
-    background:var(--paper-deep);
-    overflow:hidden;
-    border:1px solid var(--rule);
-  }
-  .bar-fill{ height:100%; background:var(--brass); }
-  .chapters{
-    margin-top:8px;
-    display:flex; flex-wrap:wrap; gap:6px;
-  }
-  .chip{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:10.5px;
-    padding:4px 8px;
-    border-radius:20px;
-    border:1px solid var(--rule);
-    color:var(--ink-soft);
-    background:var(--paper);
-  }
-  .chip.done{ border-color:var(--green); color:var(--green); background:rgba(62,107,79,0.08); }
-  .chip.active{ border-color:var(--brass-deep); color:var(--brass-deep); font-weight:600; }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 28px 20px 0 52px;
+      position: relative;
+      z-index: 1;
+    }
 
-  /* Roadmap */
-  .week-row{
-    display:flex; align-items:center; gap:12px;
-    padding:10px 0;
-    border-top:1px dashed var(--rule);
-  }
-  .week-row:first-of-type{ border-top:none; }
-  .week-tag{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
-    width:52px; flex-shrink:0;
-    color:var(--ink-soft);
-  }
-  .week-body{ flex:1; }
-  .week-range{ font-size:11px; color:var(--ink-soft); font-family:'IBM Plex Mono', monospace; margin-bottom:4px;}
-  .week-status{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
-    padding:2px 8px;
-    border-radius:10px;
-    flex-shrink:0;
-  }
-  .st-current{ background:rgba(160,124,46,0.15); color:var(--brass-deep); }
-  .st-ahead{ background:rgba(62,107,79,0.15); color:var(--green); }
-  .st-behind{ background:rgba(156,59,46,0.15); color:var(--red); }
-  .st-pending{ background:var(--paper-deep); color:var(--ink-soft); }
+    header.cover {
+      background: var(--ink);
+      color: var(--paper);
+      border-radius: 10px;
+      padding: 26px 24px 22px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #14192a;
+    }
 
-  /* Revision */
-  .rev-item{
-    display:flex; justify-content:space-between; align-items:center;
-    padding:10px 0;
-    border-top:1px dashed var(--rule);
-    gap:10px;
-  }
-  .rev-item:first-of-type{ border-top:none; }
-  .rev-name{ font-size:13px; }
-  .rev-due{ font-size:11px; color:var(--red); font-family:'IBM Plex Mono', monospace; }
-  .empty-note{
-    font-size:13px; color:var(--ink-soft); text-align:center; padding:10px 0;
-  }
+    header.cover::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(241, 232, 208, 0.25);
+      border-radius: 6px;
+      pointer-events: none;
+    }
 
-  /* History */
-  .hist-item{
-    padding:12px 0;
-    border-top:1px dashed var(--rule);
-  }
-  .hist-item:first-of-type{ border-top:none; }
-  .hist-date{ font-family:'IBM Plex Mono', monospace; font-size:12px; font-weight:600; }
-  .hist-meta{ font-size:12px; color:var(--ink-soft); margin-top:3px; }
-  .hist-notes{ font-size:12.5px; margin-top:5px; color:var(--ink); }
+    .cover-eyebrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: #C9B98E;
+      margin: 0 0 6px;
+    }
 
-  /* Day by day */
-  .week-accordion{
-    border:1px solid var(--rule);
-    border-radius:6px;
-    margin-bottom:8px;
-    overflow:hidden;
-    background:var(--paper);
-  }
-  .week-accordion summary{
-    cursor:pointer;
-    padding:10px 12px;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    color:var(--ink);
-    background:var(--paper-deep);
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-  }
-  .week-accordion summary::-webkit-details-marker{ display:none; }
-  .day-row{
-    display:flex;
-    gap:10px;
-    padding:8px 12px;
-    border-top:1px dashed var(--rule);
-    font-size:12.5px;
-    align-items:baseline;
-  }
-  .day-date{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
-    color:var(--ink-soft);
-    width:74px;
-    flex-shrink:0;
-  }
-  .day-tasks{ flex:1; }
-  .day-tasks .none{ color:var(--ink-soft); font-style:italic; }
+    .cover-title {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 28px;
+      margin: 0;
+      letter-spacing: .01em;
+    }
 
-  .footer-note{
-    text-align:center; font-size:11px; color:var(--ink-soft);
-    margin-top:24px; font-family:'IBM Plex Mono', monospace;
-  }
-  @media (max-width:480px){
-    .wrap{ padding-left:34px; }
-    .rule-margin{ left:22px; }
-    .cover-title{ font-size:22px; }
-  }
-</style>
+    .cover-sub {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: #C9B98E;
+      margin-top: 8px;
+    }
+
+    .stamp {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      border: 2px solid var(--red);
+      color: var(--red);
+      background: rgba(156, 59, 46, 0.08);
+      border-radius: 6px;
+      padding: 8px 12px;
+      transform: rotate(6deg);
+      font-family: 'IBM Plex Mono', monospace;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .stamp .n {
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .stamp .l {
+      font-size: 9px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 20px;
+      margin-top: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-family: 'Fraunces', serif;
+      font-size: 16px;
+      margin: 0 0 4px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .card h2 .idx {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--brass-deep);
+      border: 1px solid var(--brass-deep);
+      border-radius: 3px;
+      padding: 1px 5px;
+    }
+
+    .card .hint {
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin: 0 0 14px;
+    }
+
+    /* Today entry */
+    .today-date {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-bottom: 14px;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      border-top: 1px dashed var(--rule);
+    }
+
+    .task-row:first-of-type {
+      border-top: none;
+    }
+
+    .task-left {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-subject {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--brass-deep);
+      margin-bottom: 2px;
+    }
+
+    .task-desc {
+      font-size: 14px;
+    }
+
+    .task-desc b {
+      font-weight: 600;
+    }
+
+    .task-time {
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .btn-primary:hover {
+      background: #151b2c;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--rule);
+      color: var(--ink-soft);
+      padding: 6px 9px;
+    }
+
+    .btn-done {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .all-done {
+      text-align: center;
+      padding: 14px 0 4px;
+      color: var(--green);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+    }
+
+    .field {
+      margin-top: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--ink-soft);
+      margin-bottom: 5px;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--rule);
+      border-radius: 5px;
+      background: #fff;
+      padding: 9px 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .field textarea {
+      min-height: 56px;
+      resize: vertical;
+    }
+
+    .save-line {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 12px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .save-note {
+      font-size: 11px;
+      color: var(--ink-soft);
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    /* Ledger */
+    .subj-block {
+      margin-bottom: 20px;
+    }
+
+    .subj-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .subj-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .subj-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .subj-exam {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--ink-soft);
+    }
+
+    .subj-balance {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--brass-deep);
+    }
+
+    .bar {
+      height: 8px;
+      border-radius: 4px;
+      background: var(--paper-deep);
+      overflow: hidden;
+      border: 1px solid var(--rule);
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--brass);
+    }
+
+    .chapters {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      padding: 4px 8px;
+      border-radius: 20px;
+      border: 1px solid var(--rule);
+      color: var(--ink-soft);
+      background: var(--paper);
+    }
+
+    .chip.done {
+      border-color: var(--green);
+      color: var(--green);
+      background: rgba(62, 107, 79, 0.08);
+    }
+
+    .chip.active {
+      border-color: var(--brass-deep);
+      color: var(--brass-deep);
+      font-weight: 600;
+    }
+
+    /* Roadmap */
+    .week-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-top: 1px dashed var(--rule);
+    }
+
+    .week-row:first-of-type {
+      border-top: none;
+    }
+
+    .week-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      width: 52px;
+      flex-shrink: 0;
+      color: var(--ink-soft);
+    }
+
+    .week-body {
+      flex: 1;
+    }
+
+    .week-range {
+      font-size: 11px;
+      color: var(--ink-soft);
+      font-family: 'IBM Plex Mono', monospace;
+      margin-bottom: 4px;
+    }
+
+    .week-status {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .st-current {
+      background: rgba(160, 124, 46, 0.15);
+      color: var(--brass-deep);
+    }
+
+    .st-ahead {
+      background: rgba(62, 107, 79, 0.15);
+      color: var(--green);
+    }
+
+    .st-behind {
+      background: rgba(156, 59, 46, 0.15);
+      color: var(--red);
+    }
+
+    .st-pending {
+      background: var(--paper-deep);
+      color: var(--ink-soft);
+    }
+
+    /* Revision */
+    .rev-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-top: 1px dashed var(--rule);
+      gap: 10px;
+    }
+
+    .rev-item:first-of-type {
+      border-top: none;
+    }
+
+    .rev-name {
+      font-size: 13px;
+    }
+
+    .rev-due {
+      font-size: 11px;
+      color: var(--red);
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .empty-note {
+      font-size: 13px;
+      color: var(--ink-soft);
+      text-align: center;
+      padding: 10px 0;
+    }
+
+    /* History */
+    .hist-item {
+      padding: 12px 0;
+      border-top: 1px dashed var(--rule);
+    }
+
+    .hist-item:first-of-type {
+      border-top: none;
+    }
+
+    .hist-date {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .hist-meta {
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-top: 3px;
+    }
+
+    .hist-notes {
+      font-size: 12.5px;
+      margin-top: 5px;
+      color: var(--ink);
+    }
+
+    /* Day by day */
+    .week-accordion {
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      margin-bottom: 8px;
+      overflow: hidden;
+      background: var(--paper);
+    }
+
+    .week-accordion summary {
+      cursor: pointer;
+      padding: 10px 12px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--ink);
+      background: var(--paper-deep);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .week-accordion summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .day-row {
+      display: flex;
+      gap: 10px;
+      padding: 8px 12px;
+      border-top: 1px dashed var(--rule);
+      font-size: 12.5px;
+      align-items: baseline;
+    }
+
+    .day-date {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-soft);
+      width: 74px;
+      flex-shrink: 0;
+    }
+
+    .day-tasks {
+      flex: 1;
+    }
+
+    .day-tasks .none {
+      color: var(--ink-soft);
+      font-style: italic;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--ink-soft);
+      margin-top: 24px;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    @media (max-width:480px) {
+      .wrap {
+        padding-left: 34px;
+      }
+
+      .rule-margin {
+        left: 22px;
+      }
+
+      .cover-title {
+        font-size: 22px;
+      }
+    }
+  </style>
 </head>
+
 <body>
-<div class="rule-margin"></div>
-<div class="wrap">
+  <div class="rule-margin"></div>
+  <div class="wrap">
 
-  <header class="cover">
-    <p class="cover-eyebrow">Retake &amp; Improvement — Passbook</p>
-    <h1 class="cover-title">The Study Passbook</h1>
-    <p class="cover-sub" id="coverSub">Business Math · Management Accounting · Statistics</p>
-    <div class="stamp"><div class="n" id="streakN">0</div><div class="l">day streak</div></div>
-  </header>
+    <header class="cover">
+      <p class="cover-eyebrow">Retake &amp; Improvement — Passbook</p>
+      <h1 class="cover-title">The Study Passbook</h1>
+      <p class="cover-sub" id="coverSub">Business Math · Management Accounting · Statistics</p>
+      <div class="stamp">
+        <div class="n" id="streakN">0</div>
+        <div class="l">day streak</div>
+      </div>
+    </header>
 
-  <section class="card" id="todayCard">
-    <h2><span class="idx">01</span> Today's Entry</h2>
-    <div class="today-date" id="todayDate">—</div>
-    <div id="taskList"></div>
-    <div id="sleepRampHint" class="task-time" style="margin-top:4px;"></div>
-    <div class="field">
-      <label>Wake time</label>
-      <input type="text" id="wakeInput" placeholder="e.g. 8:40am, or 'snoozed to 9'">
-    </div>
-    <div class="field">
-      <label>Notes (what got in the way, what went right)</label>
-      <textarea id="notesInput" placeholder="Optional — same honesty as the tracking week."></textarea>
-    </div>
-    <div class="save-line">
-      <span class="save-note" id="saveNote"></span>
-      <button class="btn btn-primary" id="saveEntryBtn">Save entry</button>
-    </div>
-  </section>
+    <section class="card" id="todayCard">
+      <h2><span class="idx">01</span> Today's Entry</h2>
+      <div class="today-date" id="todayDate">—</div>
+      <div id="taskList"></div>
+      <div id="sleepRampHint" class="task-time" style="margin-top:4px;"></div>
+      <div class="field">
+        <label>Wake time</label>
+        <input type="text" id="wakeInput" placeholder="e.g. 8:40am, or 'snoozed to 9'">
+      </div>
+      <div class="field">
+        <label>Notes (what got in the way, what went right)</label>
+        <textarea id="notesInput" placeholder="Optional — same honesty as the tracking week."></textarea>
+      </div>
+      <div class="save-line">
+        <span class="save-note" id="saveNote"></span>
+        <button class="btn btn-primary" id="saveEntryBtn">Save entry</button>
+      </div>
+    </section>
 
-  <section class="card" id="ledgerCard">
-    <h2><span class="idx">02</span> Ledger — Subject Balances</h2>
-    <p class="hint">Videos completed vs. total. Balance = videos remaining.</p>
-    <div id="ledgerBody"></div>
-  </section>
+    <section class="card" id="ledgerCard">
+      <h2><span class="idx">02</span> Ledger — Subject Balances</h2>
+      <p class="hint">Videos completed vs. total. Balance = videos remaining.</p>
+      <div id="ledgerBody"></div>
+    </section>
 
-  <section class="card" id="roadmapCard">
-    <h2><span class="idx">03</span> Roadmap — 5 Week Plan</h2>
-    <p class="hint">146 videos across 3 subjects, hard deadline Aug 31, 2026. This recalculates every day based on your actual progress — miss a day, and the pace ahead adjusts automatically.</p>
-    <div id="roadmapBody"></div>
-  </section>
+    <section class="card" id="roadmapCard">
+      <h2><span class="idx">03</span> Roadmap — 5 Week Plan</h2>
+      <p class="hint">146 videos across 3 subjects, hard deadline Aug 31, 2026. This recalculates every day based on
+        your actual progress — miss a day, and the pace ahead adjusts automatically.</p>
+      <div id="roadmapBody"></div>
+    </section>
 
-  <section class="card" id="planCard">
-    <h2><span class="idx">04</span> Planned Breakdown — What Each Week Covers</h2>
-    <p class="hint">Rolling plan from today forward to Aug 31 — recalculates live from your actual progress, so it always matches reality, including missed days.</p>
-    <div id="planBody"></div>
-  </section>
+    <section class="card" id="planCard">
+      <h2><span class="idx">04</span> Planned Breakdown — What Each Week Covers</h2>
+      <p class="hint">Rolling plan from today forward to Aug 31 — recalculates live from your actual progress, so it
+        always matches reality, including missed days.</p>
+      <div id="planBody"></div>
+    </section>
 
-  <section class="card" id="dailyPlanCard">
-    <h2><span class="idx">05</span> Day-by-Day Plan</h2>
-    <p class="hint">Exact video targets for every day, grouped by week, starting from today. Recalculates live from your actual progress — this always matches Today's Entry.</p>
-    <div id="dailyPlanBody"></div>
-  </section>
+    <section class="card" id="dailyPlanCard">
+      <h2><span class="idx">05</span> Day-by-Day Plan</h2>
+      <p class="hint">Exact video targets for every day, grouped by week, starting from today. Recalculates live from
+        your actual progress — this always matches Today's Entry.</p>
+      <div id="dailyPlanBody"></div>
+    </section>
 
-  <section class="card" id="revisionCard">
-    <h2><span class="idx">06</span> Revision Due</h2>
-    <p class="hint">Chapters get flagged automatically ~4 days after you finish them.</p>
-    <div id="revisionBody"></div>
-  </section>
+    <section class="card" id="revisionCard">
+      <h2><span class="idx">06</span> Revision Due</h2>
+      <p class="hint">Chapters get flagged automatically ~4 days after you finish them.</p>
+      <div id="revisionBody"></div>
+    </section>
 
-  <section class="card" id="historyCard">
-    <h2><span class="idx">07</span> History</h2>
-    <div id="historyBody"></div>
-  </section>
+    <section class="card" id="historyCard">
+      <h2><span class="idx">07</span> History</h2>
+      <div id="historyBody"></div>
+    </section>
 
-  <p class="footer-note">Data is stored privately to your device via this artifact's storage — not shared.</p>
-</div>
+    <p class="footer-note">Data is stored privately to your device via this artifact's storage — not shared.</p>
+  </div>
 
-<script>
-(function(){
-  if (typeof window.storage === 'undefined') {
-    window.storage = {
-      async get(key, shared){
-        const k = (shared ? 'shared:' : 'p:') + key;
-        const raw = localStorage.getItem(k);
-        if (raw === null) throw new Error('key not found: ' + key);
-        return { key, value: raw, shared: !!shared };
-      },
-      async set(key, value, shared){
-        const k = (shared ? 'shared:' : 'p:') + key;
-        localStorage.setItem(k, value);
-        return { key, value, shared: !!shared };
-      },
-      async delete(key, shared){
-        const k = (shared ? 'shared:' : 'p:') + key;
-        localStorage.removeItem(k);
-        return { key, deleted:true, shared: !!shared };
-      },
-      async list(prefix, shared){
-        const pre = (shared ? 'shared:' : 'p:') + (prefix||'');
-        const keys = Object.keys(localStorage).filter(k=>k.startsWith(pre)).map(k=>k.slice((shared?'shared:':'p:').length));
-        return { keys, prefix, shared: !!shared };
+  <script>
+    (function () {
+      if (typeof window.storage === 'undefined') {
+        window.storage = {
+          async get(key, shared) {
+            const k = (shared ? 'shared:' : 'p:') + key;
+            const raw = localStorage.getItem(k);
+            if (raw === null) throw new Error('key not found: ' + key);
+            return { key, value: raw, shared: !!shared };
+          },
+          async set(key, value, shared) {
+            const k = (shared ? 'shared:' : 'p:') + key;
+            localStorage.setItem(k, value);
+            return { key, value, shared: !!shared };
+          },
+          async delete(key, shared) {
+            const k = (shared ? 'shared:' : 'p:') + key;
+            localStorage.removeItem(k);
+            return { key, deleted: true, shared: !!shared };
+          },
+          async list(prefix, shared) {
+            const pre = (shared ? 'shared:' : 'p:') + (prefix || '');
+            const keys = Object.keys(localStorage).filter(k => k.startsWith(pre)).map(k => k.slice((shared ? 'shared:' : 'p:').length));
+            return { keys, prefix, shared: !!shared };
+          }
+        };
       }
-    };
-  }
-})();
-(function(){
-  const SUBJECTS = {
-    bm: { id:'bm', name:'Business Math', exam:'Exam ~Oct 1', chapters:[
-        {name:'Matrix', videos:6},
-        {name:'Set', videos:12},
-        {name:'Number System', videos:7},
-        {name:'Permutation & Combination', videos:8},
-        {name:'Financial Math', videos:3},
-    ]},
-    ma: { id:'ma', name:'Management Accounting', exam:'Exam ~Nov', chapters:[
-        {name:'Cost Sheets', videos:11},
-        {name:'Absorption & Variable Costing', videos:10},
-        {name:'Cost Volume Profit', videos:9},
-        {name:'Relevant Cost', videos:8},
-        {name:'Flexible Budget', videos:8},
-        {name:'Standard Costing', videos:10},
-    ]},
-    st: { id:'st', name:'Statistics', exam:'Exam ~Nov', chapters:[
-        {name:'Chapter 1', videos:9},
-        {name:'Chapter 2', videos:9},
-        {name:'Chapter 3', videos:9},
-        {name:'Chapter 4', videos:9},
-        {name:'Chapter 5', videos:9},
-        {name:'Chapter 6', videos:9},
-    ]},
-  };
-  const SUBJECT_ORDER = ['bm','ma','st'];
-  const START_DATE = '2026-07-24';
-  const END_DATE = '2026-08-31'; // hard deadline: Business Math + Management Accounting + Statistics finished within August, no matter what
-  const REVISION_GAP_DAYS = 4;
+    })();
+    (function () {
+      const SUBJECTS = {
+        bm: {
+          id: 'bm', name: 'Business Math', exam: 'Exam ~Oct 1', chapters: [
+            { name: 'Matrix', videos: 6 },
+            { name: 'Set', videos: 12 },
+            { name: 'Number System', videos: 7 },
+            { name: 'Permutation & Combination', videos: 8 },
+            { name: 'Financial Math', videos: 3 },
+          ]
+        },
+        ma: {
+          id: 'ma', name: 'Management Accounting', exam: 'Exam ~Nov', chapters: [
+            { name: 'Cost Sheets', videos: 11 },
+            { name: 'Absorption & Variable Costing', videos: 10 },
+            { name: 'Cost Volume Profit', videos: 9 },
+            { name: 'Relevant Cost', videos: 8 },
+            { name: 'Flexible Budget', videos: 8 },
+            { name: 'Standard Costing', videos: 10 },
+          ]
+        },
+        st: {
+          id: 'st', name: 'Statistics', exam: 'Exam ~Nov', chapters: [
+            { name: 'Chapter 1', videos: 9 },
+            { name: 'Chapter 2', videos: 9 },
+            { name: 'Chapter 3', videos: 9 },
+            { name: 'Chapter 4', videos: 9 },
+            { name: 'Chapter 5', videos: 9 },
+            { name: 'Chapter 6', videos: 9 },
+          ]
+        },
+      };
+      const SUBJECT_ORDER = ['bm', 'ma', 'st'];
+      const START_DATE = '2026-07-24';
+      const END_DATE = '2026-08-31'; // hard deadline: Business Math + Management Accounting + Statistics finished within August, no matter what
+      const REVISION_GAP_DAYS = 4;
 
-  function getMatrixBoostDates(){
-    if(!state.matrixBoostAnchor){
-      state.matrixBoostAnchor = todayStr();
-      persist();
-    }
-    return [state.matrixBoostAnchor, addDays(state.matrixBoostAnchor,1), addDays(state.matrixBoostAnchor,2)];
-  }
-
-  // Atomic sleep ramp: from current pattern (~2am sleep, ~9-10am wake) down to 12am / 6:40am,
-  // stepping in small holds so it's sustainable, not a jump that breaks on day one.
-  const SLEEP_RAMP_STEPS = [
-    { day:0,  wake:'8:40am', bed:'1:40am' },
-    { day:2,  wake:'8:20am', bed:'1:20am' },
-    { day:4,  wake:'8:00am', bed:'1:00am' },
-    { day:6,  wake:'7:40am', bed:'12:40am' },
-    { day:8,  wake:'7:20am', bed:'12:20am' },
-    { day:10, wake:'7:00am', bed:'12:00am' },
-    { day:12, wake:'6:40am', bed:'12:00am' }, // final target, holds from here on
-  ];
-
-  function getSleepRampAnchor(){
-    if(!state.sleepRampAnchor){
-      state.sleepRampAnchor = todayStr();
-      persist();
-    }
-    return state.sleepRampAnchor;
-  }
-
-  function getSleepRampTarget(dateStr){
-    const anchor = getSleepRampAnchor();
-    const offset = Math.max(0, daysBetween(anchor, dateStr));
-    let chosen = SLEEP_RAMP_STEPS[0];
-    for(const step of SLEEP_RAMP_STEPS){ if(offset >= step.day) chosen = step; }
-    return chosen;
-  }
-  const STORAGE_KEY = 'passbook_state_v1';
-
-  function subjectTotal(id){ return SUBJECTS[id].chapters.reduce((a,c)=>a+c.videos,0); }
-  function todayStr(){
-    const d = new Date();
-    if(d.getHours() < 2){
-      d.setDate(d.getDate()-1);
-    }
-    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  }
-  function addDays(dateStr, n){
-    const d = new Date(dateStr+'T00:00:00');
-    d.setDate(d.getDate()+n);
-    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  }
-  function daysBetween(a,b){
-    return Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00'))/86400000);
-  }
-  function fmtDate(dateStr){
-    const d = new Date(dateStr+'T00:00:00');
-    return d.toLocaleDateString('en-US',{weekday:'short', month:'short', day:'numeric'});
-  }
-
-  const DEFAULT_STATE = {
-    progress: { bm:1, ma:0, st:0 },
-    matrixBoostAnchor: null,
-    sleepRampAnchor: null,
-    logs: {
-      '2026-07-24': {
-        wake:'No snooze — forced wait through electricity cut',
-        videos:{ bm:1, ma:0, st:0 },
-        notes:'Day 1: Matrix video 1 watched + extra practice problems (chapter already familiar).',
-        revisionDone:[]
-      }
-    },
-    revisionSchedule: []
-  };
-
-  let state = null;
-
-  async function loadState(){
-    let loaded = false;
-    for(let attempt=0; attempt<2 && !loaded; attempt++){
-      try{
-        const res = await window.storage.get(STORAGE_KEY, false);
-        if(res && res.value){
-          state = JSON.parse(res.value);
-          loaded = true;
-        } else {
-          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-          loaded = true;
-          await persist();
+      function getMatrixBoostDates() {
+        if (!state.matrixBoostAnchor) {
+          state.matrixBoostAnchor = todayStr();
+          persist();
         }
-      }catch(e){
-        console.warn('storage.get failed, attempt', attempt+1, e);
-        if(attempt === 1){
-          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-        } else {
-          await new Promise(r=>setTimeout(r, 400));
+        return [state.matrixBoostAnchor, addDays(state.matrixBoostAnchor, 1), addDays(state.matrixBoostAnchor, 2)];
+      }
+
+      // Atomic sleep ramp: from current pattern (~2am sleep, ~9-10am wake) down to 12am / 6:40am,
+      // stepping in small holds so it's sustainable, not a jump that breaks on day one.
+      const SLEEP_RAMP_STEPS = [
+        { day: 0, wake: '8:40am', bed: '1:40am' },
+        { day: 2, wake: '8:20am', bed: '1:20am' },
+        { day: 4, wake: '8:00am', bed: '1:00am' },
+        { day: 6, wake: '7:40am', bed: '12:40am' },
+        { day: 8, wake: '7:20am', bed: '12:20am' },
+        { day: 10, wake: '7:00am', bed: '12:00am' },
+        { day: 12, wake: '6:40am', bed: '12:00am' }, // final target, holds from here on
+      ];
+
+      function getSleepRampAnchor() {
+        if (!state.sleepRampAnchor) {
+          state.sleepRampAnchor = todayStr();
+          persist();
         }
+        return state.sleepRampAnchor;
       }
-    }
-    render();
-  }
 
-  async function persist(){
-    try{
-      await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
-      const note = document.getElementById('saveNote');
-      if(note){ note.textContent = 'saved'; setTimeout(()=>{ if(note) note.textContent=''; }, 1500); }
-    }catch(e){
-      console.error('save failed', e);
-      const note = document.getElementById('saveNote');
-      if(note){ note.textContent = 'save failed — retry'; }
-    }
-  }
-
-  function getChapterProgress(subjId, completedOverride){
-    const subj = SUBJECTS[subjId];
-    let completed = completedOverride !== undefined ? completedOverride : (state.progress[subjId] || 0);
-    let remaining = completed;
-    return subj.chapters.map(ch=>{
-      const done = Math.max(0, Math.min(ch.videos, remaining));
-      remaining -= done;
-      return { name: ch.name, total: ch.videos, done, isDone: done===ch.videos, isActive: done>0 && done<ch.videos };
-    });
-  }
-
-  function nextVideoInfo(subjId){
-    const total = subjectTotal(subjId);
-    const completed = state.progress[subjId] || 0;
-    if(completed >= total) return null;
-    const chapters = getChapterProgress(subjId);
-    let cum = 0;
-    for(const ch of chapters){
-      if(completed < cum + ch.total){
-        const videoNum = completed - cum + 1;
-        return { chapterName: ch.name, videoNum, chapterTotal: ch.total };
+      function getSleepRampTarget(dateStr) {
+        const anchor = getSleepRampAnchor();
+        const offset = Math.max(0, daysBetween(anchor, dateStr));
+        let chosen = SLEEP_RAMP_STEPS[0];
+        for (const step of SLEEP_RAMP_STEPS) { if (offset >= step.day) chosen = step; }
+        return chosen;
       }
-      cum += ch.total;
-    }
-    return null;
-  }
+      const STORAGE_KEY = 'passbook_state_v1';
 
-  function remainingVideosTotal(progress){
-    return SUBJECT_ORDER.reduce((a,id)=>a + (subjectTotal(id) - (progress[id]||0)), 0);
-  }
-
-  function computeTodayTargets(dateStr){
-    const targets = {bm:0, ma:0, st:0};
-    const totals = {bm:subjectTotal('bm'), ma:subjectTotal('ma'), st:subjectTotal('st')};
-    const remainingDays = Math.max(1, daysBetween(dateStr, END_DATE) + 1);
-    const remainingTotal = remainingVideosTotal(state.progress);
-    if(remainingTotal <= 0) return targets;
-    const dailyTotal = Math.max(1, Math.ceil(remainingTotal / remainingDays));
-    let allocated = 0;
-
-    if(getMatrixBoostDates().includes(dateStr)){
-      const bmChapters = getChapterProgress('bm', state.progress.bm);
-      const matrix = bmChapters.find(c=>c.name==='Matrix');
-      if(matrix && !matrix.isDone){
-        const daysLeftInWindow = getMatrixBoostDates().filter(d=>d>=dateStr).length;
-        const matrixLeft = matrix.total - matrix.done;
-        const boost = Math.min(matrixLeft, Math.max(1, Math.ceil(matrixLeft/daysLeftInWindow)));
-        targets.bm += boost;
-        allocated += boost;
-      }
-    }
-
-    let guard = 0;
-    while(allocated < dailyTotal && guard < 200){
-      guard++;
-      let any = false;
-      for(const id of SUBJECT_ORDER){
-        if(allocated >= dailyTotal) break;
-        const completed = (state.progress[id]||0) + targets[id];
-        if(completed < totals[id]){
-          targets[id]++;
-          allocated++;
-          any = true;
+      function subjectTotal(id) { return SUBJECTS[id].chapters.reduce((a, c) => a + c.videos, 0); }
+      function todayStr() {
+        const d = new Date();
+        if (d.getHours() < 2) {
+          d.setDate(d.getDate() - 1);
         }
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       }
-      if(!any) break;
-    }
-    return targets;
-  }
+      function addDays(dateStr, n) {
+        const d = new Date(dateStr + 'T00:00:00');
+        d.setDate(d.getDate() + n);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      function daysBetween(a, b) {
+        return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
+      }
+      function fmtDate(dateStr) {
+        const d = new Date(dateStr + 'T00:00:00');
+        return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      }
 
-  function buildForwardPlan(){
-    const sim = {...state.progress};
-    const totals = {bm:subjectTotal('bm'), ma:subjectTotal('ma'), st:subjectTotal('st')};
-    const days = [];
-    let date = todayStr();
-    let guardDays = 0;
-    while(date <= END_DATE && guardDays < 400){
-      guardDays++;
-      const remainingDays = Math.max(1, daysBetween(date, END_DATE) + 1);
-      const remainingTotal = SUBJECT_ORDER.reduce((a,id)=>a+(totals[id]-sim[id]),0);
-      const before = {...sim};
-      if(remainingTotal <= 0){
-        days.push({date, before, after:{...sim}});
-        date = addDays(date,1);
-        continue;
-      }
-      const dailyTotal = Math.max(1, Math.ceil(remainingTotal/remainingDays));
-      let allocated = 0;
-      if(getMatrixBoostDates().includes(date)){
-        const bmChapters = getChapterProgress('bm', sim.bm);
-        const matrix = bmChapters.find(c=>c.name==='Matrix');
-        if(matrix && !matrix.isDone){
-          const daysLeftInWindow = getMatrixBoostDates().filter(d=>d>=date).length;
-          const matrixLeft = matrix.total - matrix.done;
-          const boost = Math.min(matrixLeft, Math.max(1, Math.ceil(matrixLeft/daysLeftInWindow)));
-          sim.bm = Math.min(totals.bm, sim.bm + boost);
-          allocated += boost;
-        }
-      }
-      let guard = 0;
-      while(allocated < dailyTotal && guard < 200){
-        guard++;
-        let any = false;
-        for(const id of SUBJECT_ORDER){
-          if(allocated >= dailyTotal) break;
-          if(sim[id] < totals[id]){
-            sim[id]++;
-            allocated++;
-            any = true;
+      const DEFAULT_STATE = {
+        progress: { bm: 1, ma: 0, st: 0 },
+        matrixBoostAnchor: null,
+        sleepRampAnchor: null,
+        logs: {
+          '2026-07-24': {
+            wake: 'No snooze — forced wait through electricity cut',
+            videos: { bm: 1, ma: 0, st: 0 },
+            notes: 'Day 1: Matrix video 1 watched + extra practice problems (chapter already familiar).',
+            revisionDone: []
+          }
+        },
+        revisionSchedule: []
+      };
+
+      let state = null;
+
+      async function loadState() {
+        let loaded = false;
+        for (let attempt = 0; attempt < 2 && !loaded; attempt++) {
+          try {
+            const res = await window.storage.get(STORAGE_KEY, false);
+            if (res && res.value) {
+              state = JSON.parse(res.value);
+              loaded = true;
+            } else {
+              state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+              loaded = true;
+              await persist();
+            }
+          } catch (e) {
+            console.warn('storage.get failed, attempt', attempt + 1, e);
+            if (attempt === 1) {
+              state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            } else {
+              await new Promise(r => setTimeout(r, 400));
+            }
           }
         }
-        if(!any) break;
+        render();
       }
-      days.push({date, before, after:{...sim}});
-      date = addDays(date,1);
-    }
-    return days;
-  }
 
-  function groupIntoWeeks(days){
-    const weeks = [];
-    for(let i=0;i<days.length;i+=7){
-      weeks.push(days.slice(i,i+7));
-    }
-    return weeks;
-  }
-
-  function renderWeeklyPlan(){
-    const planBody = document.getElementById('planBody');
-    planBody.innerHTML = '';
-    const groups = groupIntoWeeks(buildForwardPlan());
-    groups.forEach((chunk, idx)=>{
-      const row = document.createElement('div');
-      row.className = 'week-row';
-      const startProg = chunk[0].before;
-      const endProg = chunk[chunk.length-1].after;
-      const subjLines = SUBJECT_ORDER.map(id=>{
-        const gained = endProg[id]-startProg[id];
-        if(gained <= 0) return `<div class="task-time">${SUBJECTS[id].name}: no videos this stretch (already finished)</div>`;
-        const chapters = getChapterProgress(id, endProg[id]);
-        const cleared = chapters.filter(c=>c.isDone).map(c=>c.name);
-        const active = chapters.find(c=>c.isActive);
-        let desc = '';
-        if(cleared.length){ desc += 'cleared: ' + cleared.join(', '); }
-        if(active){ desc += (desc?' · ':'') + 'in progress: ' + active.name + ' (' + active.done + '/' + active.total + ')'; }
-        if(!desc) desc = 'in progress';
-        return `<div class="task-time"><b>${SUBJECTS[id].name}</b> +${gained} videos — ${desc}</div>`;
-      }).join('');
-      row.innerHTML = `
-        <div class="week-tag">WK ${idx+1}</div>
-        <div class="week-body">
-          <div class="week-range">${fmtDate(chunk[0].date)} – ${fmtDate(chunk[chunk.length-1].date)}</div>
-          ${subjLines}
-        </div>`;
-      planBody.appendChild(row);
-    });
-  }
-
-  function labelForIndex(subjId, idx){
-    const chapters = SUBJECTS[subjId].chapters;
-    let cum = 0;
-    for(const ch of chapters){
-      if(idx <= cum + ch.videos){
-        return { chapter: ch.name, videoNum: idx-cum };
+      async function persist() {
+        try {
+          await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+          const note = document.getElementById('saveNote');
+          if (note) { note.textContent = 'saved'; setTimeout(() => { if (note) note.textContent = ''; }, 1500); }
+        } catch (e) {
+          console.error('save failed', e);
+          const note = document.getElementById('saveNote');
+          if (note) { note.textContent = 'save failed — retry'; }
+        }
       }
-      cum += ch.videos;
-    }
-    return null;
-  }
 
-  function rangeLabelForDay(subjId, beforeCount, afterCount){
-    const labels = [];
-    let current = null;
-    for(let idx=beforeCount+1; idx<=afterCount; idx++){
-      const info = labelForIndex(subjId, idx);
-      if(!info) continue;
-      if(current && current.chapter===info.chapter && current.to===info.videoNum-1){
-        current.to = info.videoNum;
-      } else {
-        if(current) labels.push(current);
-        current = { chapter:info.chapter, from:info.videoNum, to:info.videoNum };
-      }
-    }
-    if(current) labels.push(current);
-    return labels.map(l=> l.from===l.to ? `${l.chapter} v${l.from}` : `${l.chapter} v${l.from}-${l.to}`).join(', ');
-  }
-
-  function renderDailyPlan(){
-    const body = document.getElementById('dailyPlanBody');
-    body.innerHTML = '';
-    const groups = groupIntoWeeks(buildForwardPlan());
-    const t = todayStr();
-    groups.forEach((chunk, idx)=>{
-      const details = document.createElement('details');
-      details.className = 'week-accordion';
-      if(idx === 0) details.open = true;
-      const weekTotal = chunk.reduce((a,d)=>a+SUBJECT_ORDER.reduce((s,id)=>s+(d.after[id]-d.before[id]),0),0);
-      const summary = document.createElement('summary');
-      summary.innerHTML = `<span>Week ${idx+1} · ${fmtDate(chunk[0].date)} – ${fmtDate(chunk[chunk.length-1].date)}</span><span>${weekTotal} videos</span>`;
-      details.appendChild(summary);
-      chunk.forEach(d=>{
-        const row = document.createElement('div');
-        row.className = 'day-row';
-        const parts = SUBJECT_ORDER.map(id=>{
-          const gained = d.after[id]-d.before[id];
-          if(gained<=0) return null;
-          return `<b>${id.toUpperCase()}</b> ${rangeLabelForDay(id, d.before[id], d.after[id])}`;
-        }).filter(Boolean);
-        const isToday = d.date === t;
-        row.innerHTML = `
-          <div class="day-date">${fmtDate(d.date)}${isToday?' •today':''}</div>
-          <div class="day-tasks">${parts.length ? parts.join(' &nbsp;·&nbsp; ') : '<span class="none">nothing scheduled (all caught up)</span>'}</div>`;
-        if(isToday) row.style.background = 'rgba(160,124,46,0.10)';
-        details.appendChild(row);
-      });
-      body.appendChild(details);
-    });
-  }
-
-  function markVideoDone(subjId){
-    const total = subjectTotal(subjId);
-    const completed = state.progress[subjId] || 0;
-    if(completed >= total) return;
-
-    const chaptersBefore = getChapterProgress(subjId);
-    state.progress[subjId] = completed + 1;
-    const chaptersAfter = getChapterProgress(subjId);
-
-    chaptersAfter.forEach((ch, i)=>{
-      if(ch.isDone && !chaptersBefore[i].isDone){
-        const dueDate = addDays(todayStr(), REVISION_GAP_DAYS);
-        state.revisionSchedule.push({
-          id: subjId+'_'+i+'_'+Date.now(),
-          subject: subjId,
-          chapter: ch.name,
-          dueDate,
-          done: false
+      function getChapterProgress(subjId, completedOverride) {
+        const subj = SUBJECTS[subjId];
+        let completed = completedOverride !== undefined ? completedOverride : (state.progress[subjId] || 0);
+        let remaining = completed;
+        return subj.chapters.map(ch => {
+          const done = Math.max(0, Math.min(ch.videos, remaining));
+          remaining -= done;
+          return { name: ch.name, total: ch.videos, done, isDone: done === ch.videos, isActive: done > 0 && done < ch.videos };
         });
       }
-    });
 
-    const t = todayStr();
-    if(!state.logs[t]) state.logs[t] = { wake:'', videos:{bm:0,ma:0,st:0}, notes:'', revisionDone:[] };
-    state.logs[t].videos[subjId] = (state.logs[t].videos[subjId]||0) + 1;
-
-    persist();
-    render();
-  }
-
-  function undoVideo(subjId){
-    const completed = state.progress[subjId] || 0;
-    if(completed <= 0) return;
-    state.progress[subjId] = completed - 1;
-    const t = todayStr();
-    if(state.logs[t] && state.logs[t].videos[subjId] > 0){
-      state.logs[t].videos[subjId] -= 1;
-    }
-    persist();
-    render();
-  }
-
-  function markRevisionDone(revId){
-    const item = state.revisionSchedule.find(r=>r.id===revId);
-    if(!item) return;
-    item.done = true;
-    item.doneDate = todayStr();
-    const t = todayStr();
-    if(!state.logs[t]) state.logs[t] = { wake:'', videos:{bm:0,ma:0,st:0}, notes:'', revisionDone:[] };
-    state.logs[t].revisionDone.push(item.subject+': '+item.chapter);
-    persist();
-    render();
-  }
-
-  function computeStreak(){
-    let streak = 0;
-    let d = todayStr();
-    while(true){
-      const log = state.logs[d];
-      const total = log ? Object.values(log.videos||{}).reduce((a,b)=>a+b,0) : 0;
-      if(total > 0){
-        streak++;
-        d = addDays(d, -1);
-      } else {
-        if(d === todayStr()) { d = addDays(d,-1); continue; }
-        break;
+      function nextVideoInfo(subjId) {
+        const total = subjectTotal(subjId);
+        const completed = state.progress[subjId] || 0;
+        if (completed >= total) return null;
+        const chapters = getChapterProgress(subjId);
+        let cum = 0;
+        for (const ch of chapters) {
+          if (completed < cum + ch.total) {
+            const videoNum = completed - cum + 1;
+            return { chapterName: ch.name, videoNum, chapterTotal: ch.total };
+          }
+          cum += ch.total;
+        }
+        return null;
       }
-    }
-    return streak;
-  }
 
-  function saveEntry(){
-    const t = todayStr();
-    if(!state.logs[t]) state.logs[t] = { wake:'', videos:{bm:0,ma:0,st:0}, notes:'', revisionDone:[] };
-    state.logs[t].wake = document.getElementById('wakeInput').value;
-    state.logs[t].notes = document.getElementById('notesInput').value;
-    persist();
-    render();
-  }
+      function remainingVideosTotal(progress) {
+        return SUBJECT_ORDER.reduce((a, id) => a + (subjectTotal(id) - (progress[id] || 0)), 0);
+      }
 
-  function render(){
-    const t = todayStr();
-    document.getElementById('todayDate').textContent = fmtDate(t) + '  ·  ' + t;
-    document.getElementById('streakN').textContent = computeStreak();
+      function computeTodayTargets(dateStr) {
+        const targets = { bm: 0, ma: 0, st: 0 };
+        const totals = { bm: subjectTotal('bm'), ma: subjectTotal('ma'), st: subjectTotal('st') };
+        const remainingDays = Math.max(1, daysBetween(dateStr, END_DATE) + 1);
+        const remainingTotal = remainingVideosTotal(state.progress);
+        if (remainingTotal <= 0) return targets;
+        const dailyTotal = Math.max(1, Math.ceil(remainingTotal / remainingDays));
+        let allocated = 0;
 
-    // Today entry
-    const targets = computeTodayTargets(t);
-    const log = state.logs[t] || { wake:'', videos:{bm:0,ma:0,st:0}, notes:'' };
-    const taskList = document.getElementById('taskList');
-    taskList.innerHTML = '';
-    let anyTask = false;
-    SUBJECT_ORDER.forEach(id=>{
-      const target = targets[id];
-      const doneToday = (log.videos && log.videos[id]) || 0;
-      const info = nextVideoInfo(id);
-      if(target <= 0) return;
-      anyTask = true;
-      const remainingToday = Math.max(0, target - doneToday);
-      const row = document.createElement('div');
-      row.className = 'task-row';
-      if(remainingToday <= 0 || !info){
-        row.innerHTML = `
+        if (getMatrixBoostDates().includes(dateStr)) {
+          const bmChapters = getChapterProgress('bm', state.progress.bm);
+          const matrix = bmChapters.find(c => c.name === 'Matrix');
+          if (matrix && !matrix.isDone) {
+            const daysLeftInWindow = getMatrixBoostDates().filter(d => d >= dateStr).length;
+            const matrixLeft = matrix.total - matrix.done;
+            const boost = Math.min(matrixLeft, Math.max(1, Math.ceil(matrixLeft / daysLeftInWindow)));
+            targets.bm += boost;
+            allocated += boost;
+          }
+        }
+
+        let guard = 0;
+        while (allocated < dailyTotal && guard < 200) {
+          guard++;
+          let any = false;
+          for (const id of SUBJECT_ORDER) {
+            if (allocated >= dailyTotal) break;
+            const completed = (state.progress[id] || 0) + targets[id];
+            if (completed < totals[id]) {
+              targets[id]++;
+              allocated++;
+              any = true;
+            }
+          }
+          if (!any) break;
+        }
+        return targets;
+      }
+
+      function buildForwardPlan() {
+        const sim = { ...state.progress };
+        const totals = { bm: subjectTotal('bm'), ma: subjectTotal('ma'), st: subjectTotal('st') };
+        const days = [];
+        let date = todayStr();
+        let guardDays = 0;
+        while (date <= END_DATE && guardDays < 400) {
+          guardDays++;
+          const remainingDays = Math.max(1, daysBetween(date, END_DATE) + 1);
+          const remainingTotal = SUBJECT_ORDER.reduce((a, id) => a + (totals[id] - sim[id]), 0);
+          const before = { ...sim };
+          if (remainingTotal <= 0) {
+            days.push({ date, before, after: { ...sim } });
+            date = addDays(date, 1);
+            continue;
+          }
+          const dailyTotal = Math.max(1, Math.ceil(remainingTotal / remainingDays));
+          let allocated = 0;
+          if (getMatrixBoostDates().includes(date)) {
+            const bmChapters = getChapterProgress('bm', sim.bm);
+            const matrix = bmChapters.find(c => c.name === 'Matrix');
+            if (matrix && !matrix.isDone) {
+              const daysLeftInWindow = getMatrixBoostDates().filter(d => d >= date).length;
+              const matrixLeft = matrix.total - matrix.done;
+              const boost = Math.min(matrixLeft, Math.max(1, Math.ceil(matrixLeft / daysLeftInWindow)));
+              sim.bm = Math.min(totals.bm, sim.bm + boost);
+              allocated += boost;
+            }
+          }
+          let guard = 0;
+          while (allocated < dailyTotal && guard < 200) {
+            guard++;
+            let any = false;
+            for (const id of SUBJECT_ORDER) {
+              if (allocated >= dailyTotal) break;
+              if (sim[id] < totals[id]) {
+                sim[id]++;
+                allocated++;
+                any = true;
+              }
+            }
+            if (!any) break;
+          }
+          days.push({ date, before, after: { ...sim } });
+          date = addDays(date, 1);
+        }
+        return days;
+      }
+
+      function groupIntoWeeks(days) {
+        const weeks = [];
+        for (let i = 0; i < days.length; i += 7) {
+          weeks.push(days.slice(i, i + 7));
+        }
+        return weeks;
+      }
+
+      function renderWeeklyPlan() {
+        const planBody = document.getElementById('planBody');
+        planBody.innerHTML = '';
+        const groups = groupIntoWeeks(buildForwardPlan());
+        groups.forEach((chunk, idx) => {
+          const row = document.createElement('div');
+          row.className = 'week-row';
+          const startProg = chunk[0].before;
+          const endProg = chunk[chunk.length - 1].after;
+          const subjLines = SUBJECT_ORDER.map(id => {
+            const gained = endProg[id] - startProg[id];
+            if (gained <= 0) return `<div class="task-time">${SUBJECTS[id].name}: no videos this stretch (already finished)</div>`;
+            const chapters = getChapterProgress(id, endProg[id]);
+            const cleared = chapters.filter(c => c.isDone).map(c => c.name);
+            const active = chapters.find(c => c.isActive);
+            let desc = '';
+            if (cleared.length) { desc += 'cleared: ' + cleared.join(', '); }
+            if (active) { desc += (desc ? ' · ' : '') + 'in progress: ' + active.name + ' (' + active.done + '/' + active.total + ')'; }
+            if (!desc) desc = 'in progress';
+            return `<div class="task-time"><b>${SUBJECTS[id].name}</b> +${gained} videos — ${desc}</div>`;
+          }).join('');
+          row.innerHTML = `
+        <div class="week-tag">WK ${idx + 1}</div>
+        <div class="week-body">
+          <div class="week-range">${fmtDate(chunk[0].date)} – ${fmtDate(chunk[chunk.length - 1].date)}</div>
+          ${subjLines}
+        </div>`;
+          planBody.appendChild(row);
+        });
+      }
+
+      function labelForIndex(subjId, idx) {
+        const chapters = SUBJECTS[subjId].chapters;
+        let cum = 0;
+        for (const ch of chapters) {
+          if (idx <= cum + ch.videos) {
+            return { chapter: ch.name, videoNum: idx - cum };
+          }
+          cum += ch.videos;
+        }
+        return null;
+      }
+
+      function rangeLabelForDay(subjId, beforeCount, afterCount) {
+        const labels = [];
+        let current = null;
+        for (let idx = beforeCount + 1; idx <= afterCount; idx++) {
+          const info = labelForIndex(subjId, idx);
+          if (!info) continue;
+          if (current && current.chapter === info.chapter && current.to === info.videoNum - 1) {
+            current.to = info.videoNum;
+          } else {
+            if (current) labels.push(current);
+            current = { chapter: info.chapter, from: info.videoNum, to: info.videoNum };
+          }
+        }
+        if (current) labels.push(current);
+        return labels.map(l => l.from === l.to ? `${l.chapter} v${l.from}` : `${l.chapter} v${l.from}-${l.to}`).join(', ');
+      }
+
+      function renderDailyPlan() {
+        const body = document.getElementById('dailyPlanBody');
+        body.innerHTML = '';
+        const groups = groupIntoWeeks(buildForwardPlan());
+        const t = todayStr();
+        groups.forEach((chunk, idx) => {
+          const details = document.createElement('details');
+          details.className = 'week-accordion';
+          if (idx === 0) details.open = true;
+          const weekTotal = chunk.reduce((a, d) => a + SUBJECT_ORDER.reduce((s, id) => s + (d.after[id] - d.before[id]), 0), 0);
+          const summary = document.createElement('summary');
+          summary.innerHTML = `<span>Week ${idx + 1} · ${fmtDate(chunk[0].date)} – ${fmtDate(chunk[chunk.length - 1].date)}</span><span>${weekTotal} videos</span>`;
+          details.appendChild(summary);
+          chunk.forEach(d => {
+            const row = document.createElement('div');
+            row.className = 'day-row';
+            const parts = SUBJECT_ORDER.map(id => {
+              const gained = d.after[id] - d.before[id];
+              if (gained <= 0) return null;
+              return `<b>${id.toUpperCase()}</b> ${rangeLabelForDay(id, d.before[id], d.after[id])}`;
+            }).filter(Boolean);
+            const isToday = d.date === t;
+            row.innerHTML = `
+          <div class="day-date">${fmtDate(d.date)}${isToday ? ' •today' : ''}</div>
+          <div class="day-tasks">${parts.length ? parts.join(' &nbsp;·&nbsp; ') : '<span class="none">nothing scheduled (all caught up)</span>'}</div>`;
+            if (isToday) row.style.background = 'rgba(160,124,46,0.10)';
+            details.appendChild(row);
+          });
+          body.appendChild(details);
+        });
+      }
+
+      function markVideoDone(subjId) {
+        const total = subjectTotal(subjId);
+        const completed = state.progress[subjId] || 0;
+        if (completed >= total) return;
+
+        const chaptersBefore = getChapterProgress(subjId);
+        state.progress[subjId] = completed + 1;
+        const chaptersAfter = getChapterProgress(subjId);
+
+        chaptersAfter.forEach((ch, i) => {
+          if (ch.isDone && !chaptersBefore[i].isDone) {
+            const dueDate = addDays(todayStr(), REVISION_GAP_DAYS);
+            state.revisionSchedule.push({
+              id: subjId + '_' + i + '_' + Date.now(),
+              subject: subjId,
+              chapter: ch.name,
+              dueDate,
+              done: false
+            });
+          }
+        });
+
+        const t = todayStr();
+        if (!state.logs[t]) state.logs[t] = { wake: '', videos: { bm: 0, ma: 0, st: 0 }, notes: '', revisionDone: [] };
+        state.logs[t].videos[subjId] = (state.logs[t].videos[subjId] || 0) + 1;
+
+        persist();
+        render();
+      }
+
+      function undoVideo(subjId) {
+        const completed = state.progress[subjId] || 0;
+        if (completed <= 0) return;
+        state.progress[subjId] = completed - 1;
+        const t = todayStr();
+        if (state.logs[t] && state.logs[t].videos[subjId] > 0) {
+          state.logs[t].videos[subjId] -= 1;
+        }
+        persist();
+        render();
+      }
+
+      function markRevisionDone(revId) {
+        const item = state.revisionSchedule.find(r => r.id === revId);
+        if (!item) return;
+        item.done = true;
+        item.doneDate = todayStr();
+        const t = todayStr();
+        if (!state.logs[t]) state.logs[t] = { wake: '', videos: { bm: 0, ma: 0, st: 0 }, notes: '', revisionDone: [] };
+        state.logs[t].revisionDone.push(item.subject + ': ' + item.chapter);
+        persist();
+        render();
+      }
+
+      function computeStreak() {
+        let streak = 0;
+        let d = todayStr();
+        while (true) {
+          const log = state.logs[d];
+          const total = log ? Object.values(log.videos || {}).reduce((a, b) => a + b, 0) : 0;
+          if (total > 0) {
+            streak++;
+            d = addDays(d, -1);
+          } else {
+            if (d === todayStr()) { d = addDays(d, -1); continue; }
+            break;
+          }
+        }
+        return streak;
+      }
+
+      function saveEntry() {
+        const t = todayStr();
+        if (!state.logs[t]) state.logs[t] = { wake: '', videos: { bm: 0, ma: 0, st: 0 }, notes: '', revisionDone: [] };
+        state.logs[t].wake = document.getElementById('wakeInput').value;
+        state.logs[t].notes = document.getElementById('notesInput').value;
+        persist();
+        render();
+      }
+
+      function render() {
+        const t = todayStr();
+        document.getElementById('todayDate').textContent = fmtDate(t) + '  ·  ' + t;
+        document.getElementById('streakN').textContent = computeStreak();
+
+        // Today entry
+        const targets = computeTodayTargets(t);
+        const log = state.logs[t] || { wake: '', videos: { bm: 0, ma: 0, st: 0 }, notes: '' };
+        const taskList = document.getElementById('taskList');
+        taskList.innerHTML = '';
+        let anyTask = false;
+        SUBJECT_ORDER.forEach(id => {
+          const target = targets[id];
+          const doneToday = (log.videos && log.videos[id]) || 0;
+          const info = nextVideoInfo(id);
+          if (target <= 0) return;
+          anyTask = true;
+          const remainingToday = Math.max(0, target - doneToday);
+          const row = document.createElement('div');
+          row.className = 'task-row';
+          if (remainingToday <= 0 || !info) {
+            row.innerHTML = `
           <div class="task-left">
             <div class="task-subject">${SUBJECTS[id].name}</div>
-            <div class="task-desc">Today's target complete (${doneToday}/${target} video${target>1?'s':''}).</div>
+            <div class="task-desc">Today's target complete (${doneToday}/${target} video${target > 1 ? 's' : ''}).</div>
           </div>
           <div class="btn-row">
             <button class="btn btn-ghost" data-undo="${id}">undo</button>
           </div>`;
-      } else {
-        row.innerHTML = `
+          } else {
+            row.innerHTML = `
           <div class="task-left">
             <div class="task-subject">${SUBJECTS[id].name}</div>
             <div class="task-desc">Watch + practice <b>${info.chapterName}</b> — video ${info.videoNum} of ${info.chapterTotal}</div>
-            <div class="task-time">Target today: ${target} video${target>1?'s':''} · done so far: ${doneToday}</div>
+            <div class="task-time">Target today: ${target} video${target > 1 ? 's' : ''} · done so far: ${doneToday}</div>
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" data-mark="${id}">Mark done</button>
           </div>`;
-      }
-      taskList.appendChild(row);
-    });
-    if(!anyTask){
-      const div = document.createElement('div');
-      div.className = 'all-done';
-      div.textContent = 'All subjects finished. Time to plan Financial Management.';
-      taskList.appendChild(div);
-    }
-    document.getElementById('wakeInput').value = log.wake || '';
-    document.getElementById('notesInput').value = log.notes || '';
-    const rampTarget = getSleepRampTarget(t);
-    document.getElementById('sleepRampHint').textContent =
-      `Ramp target for today — sleep by ${rampTarget.bed}, wake by ${rampTarget.wake} (moves closer to 12am/6:40am over ~2 weeks, then holds)`;
+          }
+          taskList.appendChild(row);
+        });
+        if (!anyTask) {
+          const div = document.createElement('div');
+          div.className = 'all-done';
+          div.textContent = 'All subjects finished. Time to plan Financial Management.';
+          taskList.appendChild(div);
+        }
+        document.getElementById('wakeInput').value = log.wake || '';
+        document.getElementById('notesInput').value = log.notes || '';
+        const rampTarget = getSleepRampTarget(t);
+        document.getElementById('sleepRampHint').textContent =
+          `Ramp target for today — sleep by ${rampTarget.bed}, wake by ${rampTarget.wake} (moves closer to 12am/6:40am over ~2 weeks, then holds)`;
 
-    taskList.querySelectorAll('[data-mark]').forEach(btn=>{
-      btn.addEventListener('click', ()=> markVideoDone(btn.getAttribute('data-mark')));
-    });
-    taskList.querySelectorAll('[data-undo]').forEach(btn=>{
-      btn.addEventListener('click', ()=> undoVideo(btn.getAttribute('data-undo')));
-    });
+        taskList.querySelectorAll('[data-mark]').forEach(btn => {
+          btn.addEventListener('click', () => markVideoDone(btn.getAttribute('data-mark')));
+        });
+        taskList.querySelectorAll('[data-undo]').forEach(btn => {
+          btn.addEventListener('click', () => undoVideo(btn.getAttribute('data-undo')));
+        });
 
-    // Ledger
-    const ledgerBody = document.getElementById('ledgerBody');
-    ledgerBody.innerHTML = '';
-    SUBJECT_ORDER.forEach(id=>{
-      const subj = SUBJECTS[id];
-      const total = subjectTotal(id);
-      const completed = state.progress[id] || 0;
-      const pct = Math.round((completed/total)*100);
-      const chapters = getChapterProgress(id);
-      const block = document.createElement('div');
-      block.className = 'subj-block';
-      block.innerHTML = `
+        // Ledger
+        const ledgerBody = document.getElementById('ledgerBody');
+        ledgerBody.innerHTML = '';
+        SUBJECT_ORDER.forEach(id => {
+          const subj = SUBJECTS[id];
+          const total = subjectTotal(id);
+          const completed = state.progress[id] || 0;
+          const pct = Math.round((completed / total) * 100);
+          const chapters = getChapterProgress(id);
+          const block = document.createElement('div');
+          block.className = 'subj-block';
+          block.innerHTML = `
         <div class="subj-head">
           <span class="subj-name">${subj.name} <span class="subj-exam">— ${subj.exam}</span></span>
-          <span class="subj-balance">${completed}/${total} · bal. ${total-completed}</span>
+          <span class="subj-balance">${completed}/${total} · bal. ${total - completed}</span>
         </div>
         <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
         <div class="chapters">
-          ${chapters.map(ch=>`<span class="chip ${ch.isDone?'done':(ch.isActive?'active':'')}">${ch.name} ${ch.done}/${ch.total}</span>`).join('')}
+          ${chapters.map(ch => `<span class="chip ${ch.isDone ? 'done' : (ch.isActive ? 'active' : '')}">${ch.name} ${ch.done}/${ch.total}</span>`).join('')}
         </div>`;
-      ledgerBody.appendChild(block);
-    });
+          ledgerBody.appendChild(block);
+        });
 
-    // Roadmap
-    const roadmapBody = document.getElementById('roadmapBody');
-    roadmapBody.innerHTML = '';
-    const remainingTotalAll = remainingVideosTotal(state.progress);
-    const daysLeftAll = Math.max(1, daysBetween(t, END_DATE) + 1);
-    const paceNeeded = (remainingTotalAll/daysLeftAll).toFixed(1);
-    const summaryDiv = document.createElement('div');
-    summaryDiv.className = 'week-range';
-    summaryDiv.style.marginBottom = '10px';
-    summaryDiv.innerHTML = `<b>${remainingTotalAll}</b> videos remaining across all 3 subjects &nbsp;·&nbsp; <b>${daysLeftAll}</b> days until Aug 31 &nbsp;·&nbsp; needed pace: <b>${paceNeeded}/day</b>`;
-    roadmapBody.appendChild(summaryDiv);
+        // Roadmap
+        const roadmapBody = document.getElementById('roadmapBody');
+        roadmapBody.innerHTML = '';
+        const remainingTotalAll = remainingVideosTotal(state.progress);
+        const daysLeftAll = Math.max(1, daysBetween(t, END_DATE) + 1);
+        const paceNeeded = (remainingTotalAll / daysLeftAll).toFixed(1);
+        const summaryDiv = document.createElement('div');
+        summaryDiv.className = 'week-range';
+        summaryDiv.style.marginBottom = '10px';
+        summaryDiv.innerHTML = `<b>${remainingTotalAll}</b> videos remaining across all 3 subjects &nbsp;·&nbsp; <b>${daysLeftAll}</b> days until Aug 31 &nbsp;·&nbsp; needed pace: <b>${paceNeeded}/day</b>`;
+        roadmapBody.appendChild(summaryDiv);
 
-    const roadmapGroups = groupIntoWeeks(buildForwardPlan());
-    let cumProgress = SUBJECT_ORDER.reduce((a,id)=>a+(state.progress[id]||0),0);
-    roadmapGroups.forEach((chunk, idx)=>{
-      const gained = chunk.reduce((a,d)=>a+SUBJECT_ORDER.reduce((s,id)=>s+(d.after[id]-d.before[id]),0),0);
-      cumProgress += gained;
-      const row = document.createElement('div');
-      row.className = 'week-row';
-      row.innerHTML = `
-        <div class="week-tag">WK ${idx+1}</div>
+        const roadmapGroups = groupIntoWeeks(buildForwardPlan());
+        let cumProgress = SUBJECT_ORDER.reduce((a, id) => a + (state.progress[id] || 0), 0);
+        roadmapGroups.forEach((chunk, idx) => {
+          const gained = chunk.reduce((a, d) => a + SUBJECT_ORDER.reduce((s, id) => s + (d.after[id] - d.before[id]), 0), 0);
+          cumProgress += gained;
+          const row = document.createElement('div');
+          row.className = 'week-row';
+          row.innerHTML = `
+        <div class="week-tag">WK ${idx + 1}</div>
         <div class="week-body">
-          <div class="week-range">${fmtDate(chunk[0].date)} – ${fmtDate(chunk[chunk.length-1].date)} · target ${gained} videos (cum. ${cumProgress})</div>
+          <div class="week-range">${fmtDate(chunk[0].date)} – ${fmtDate(chunk[chunk.length - 1].date)} · target ${gained} videos (cum. ${cumProgress})</div>
         </div>
-        <div class="week-status ${idx===0?'st-current':'st-pending'}">${idx===0?'this week':'upcoming'}</div>`;
-      roadmapBody.appendChild(row);
-    });
+        <div class="week-status ${idx === 0 ? 'st-current' : 'st-pending'}">${idx === 0 ? 'this week' : 'upcoming'}</div>`;
+          roadmapBody.appendChild(row);
+        });
 
-    // Planned breakdown
-    renderWeeklyPlan();
+        // Planned breakdown
+        renderWeeklyPlan();
 
-    // Day by day
-    renderDailyPlan();
+        // Day by day
+        renderDailyPlan();
 
-    // Revision
-    const revisionBody = document.getElementById('revisionBody');
-    revisionBody.innerHTML = '';
-    const dueItems = state.revisionSchedule.filter(r=>!r.done && r.dueDate <= t);
-    const upcomingItems = state.revisionSchedule.filter(r=>!r.done && r.dueDate > t).sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).slice(0,3);
-    if(dueItems.length === 0 && upcomingItems.length === 0){
-      revisionBody.innerHTML = '<div class="empty-note">No revision due yet — nothing scheduled until you finish a chapter.</div>';
-    } else {
-      dueItems.forEach(item=>{
-        const row = document.createElement('div');
-        row.className = 'rev-item';
-        row.innerHTML = `
+        // Revision
+        const revisionBody = document.getElementById('revisionBody');
+        revisionBody.innerHTML = '';
+        const dueItems = state.revisionSchedule.filter(r => !r.done && r.dueDate <= t);
+        const upcomingItems = state.revisionSchedule.filter(r => !r.done && r.dueDate > t).sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, 3);
+        if (dueItems.length === 0 && upcomingItems.length === 0) {
+          revisionBody.innerHTML = '<div class="empty-note">No revision due yet — nothing scheduled until you finish a chapter.</div>';
+        } else {
+          dueItems.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'rev-item';
+            row.innerHTML = `
           <div>
             <div class="rev-name">${SUBJECTS[item.subject].name} — ${item.chapter}</div>
             <div class="rev-due">due ${fmtDate(item.dueDate)} · redo the practice problems, don't rewatch</div>
           </div>
           <button class="btn btn-done" data-rev="${item.id}">Reviewed</button>`;
-        revisionBody.appendChild(row);
-      });
-      upcomingItems.forEach(item=>{
-        const row = document.createElement('div');
-        row.className = 'rev-item';
-        row.innerHTML = `
+            revisionBody.appendChild(row);
+          });
+          upcomingItems.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'rev-item';
+            row.innerHTML = `
           <div>
             <div class="rev-name" style="color:var(--ink-soft)">${SUBJECTS[item.subject].name} — ${item.chapter}</div>
             <div class="rev-due" style="color:var(--ink-soft)">upcoming ${fmtDate(item.dueDate)}</div>
           </div>`;
-        revisionBody.appendChild(row);
-      });
-    }
-    revisionBody.querySelectorAll('[data-rev]').forEach(btn=>{
-      btn.addEventListener('click', ()=> markRevisionDone(btn.getAttribute('data-rev')));
-    });
+            revisionBody.appendChild(row);
+          });
+        }
+        revisionBody.querySelectorAll('[data-rev]').forEach(btn => {
+          btn.addEventListener('click', () => markRevisionDone(btn.getAttribute('data-rev')));
+        });
 
-    // History
-    const historyBody = document.getElementById('historyBody');
-    historyBody.innerHTML = '';
-    const dates = Object.keys(state.logs).sort().reverse();
-    if(dates.length === 0){
-      historyBody.innerHTML = '<div class="empty-note">No entries yet.</div>';
-    } else {
-      dates.forEach(d=>{
-        const l = state.logs[d];
-        const videoStr = SUBJECT_ORDER.map(id=>`${id.toUpperCase()} ${l.videos[id]||0}`).join(' · ');
-        const item = document.createElement('div');
-        item.className = 'hist-item';
-        item.innerHTML = `
+        // History
+        const historyBody = document.getElementById('historyBody');
+        historyBody.innerHTML = '';
+        const dates = Object.keys(state.logs).sort().reverse();
+        if (dates.length === 0) {
+          historyBody.innerHTML = '<div class="empty-note">No entries yet.</div>';
+        } else {
+          dates.forEach(d => {
+            const l = state.logs[d];
+            const videoStr = SUBJECT_ORDER.map(id => `${id.toUpperCase()} ${l.videos[id] || 0}`).join(' · ');
+            const item = document.createElement('div');
+            item.className = 'hist-item';
+            item.innerHTML = `
           <div class="hist-date">${fmtDate(d)}</div>
-          <div class="hist-meta">wake: ${l.wake || '—'} · videos: ${videoStr}${l.revisionDone && l.revisionDone.length ? ' · revised: '+l.revisionDone.join(', ') : ''}</div>
-          ${l.notes ? `<div class="hist-notes">${l.notes.replace(/</g,'&lt;')}</div>` : ''}`;
-        historyBody.appendChild(item);
-      });
-    }
-  }
+          <div class="hist-meta">wake: ${l.wake || '—'} · videos: ${videoStr}${l.revisionDone && l.revisionDone.length ? ' · revised: ' + l.revisionDone.join(', ') : ''}</div>
+          ${l.notes ? `<div class="hist-notes">${l.notes.replace(/</g, '&lt;')}</div>` : ''}`;
+            historyBody.appendChild(item);
+          });
+        }
+      }
 
-  document.getElementById('saveEntryBtn').addEventListener('click', saveEntry);
+      document.getElementById('saveEntryBtn').addEventListener('click', saveEntry);
 
-  loadState();
-})();
-</script>
+      loadState();
+    })();
+  </script>
 </body>
+
 </html>
