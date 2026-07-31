@@ -363,6 +363,7 @@
     <h2><span class="idx">01</span> Today's Entry</h2>
     <div class="today-date" id="todayDate">—</div>
     <div id="taskList"></div>
+    <div id="sleepRampHint" class="task-time" style="margin-top:4px;"></div>
     <div class="field">
       <label>Wake time</label>
       <input type="text" id="wakeInput" placeholder="e.g. 8:40am, or 'snoozed to 9'">
@@ -385,19 +386,19 @@
 
   <section class="card" id="roadmapCard">
     <h2><span class="idx">03</span> Roadmap — 5 Week Plan</h2>
-    <p class="hint">146 videos across 3 subjects. Target finish: ~Aug 24–27, 2026.</p>
+    <p class="hint">146 videos across 3 subjects, hard deadline Aug 31, 2026. This recalculates every day based on your actual progress — miss a day, and the pace ahead adjusts automatically.</p>
     <div id="roadmapBody"></div>
   </section>
 
   <section class="card" id="planCard">
     <h2><span class="idx">04</span> Planned Breakdown — What Each Week Covers</h2>
-    <p class="hint">The original plan, simulated day by day. Your actual pace may run ahead or behind this — check the Roadmap card above for real status.</p>
+    <p class="hint">Rolling plan from today forward to Aug 31 — recalculates live from your actual progress, so it always matches reality, including missed days.</p>
     <div id="planBody"></div>
   </section>
 
   <section class="card" id="dailyPlanCard">
     <h2><span class="idx">05</span> Day-by-Day Plan</h2>
-    <p class="hint">Exact video targets for every day, grouped by week. Current week is open by default.</p>
+    <p class="hint">Exact video targets for every day, grouped by week, starting from today. Recalculates live from your actual progress — this always matches Today's Entry.</p>
     <div id="dailyPlanBody"></div>
   </section>
 
@@ -471,14 +472,44 @@
   };
   const SUBJECT_ORDER = ['bm','ma','st'];
   const START_DATE = '2026-07-24';
-  const WEEKS = [
-    {week:1, start:'2026-07-24', end:'2026-07-30', total:14},
-    {week:2, start:'2026-07-31', end:'2026-08-06', total:31},
-    {week:3, start:'2026-08-07', end:'2026-08-13', total:39},
-    {week:4, start:'2026-08-14', end:'2026-08-20', total:42},
-    {week:5, start:'2026-08-21', end:'2026-08-27', total:20},
-  ];
+  const END_DATE = '2026-08-31'; // hard deadline: Business Math + Management Accounting + Statistics finished within August, no matter what
   const REVISION_GAP_DAYS = 4;
+
+  function getMatrixBoostDates(){
+    if(!state.matrixBoostAnchor){
+      state.matrixBoostAnchor = todayStr();
+      persist();
+    }
+    return [state.matrixBoostAnchor, addDays(state.matrixBoostAnchor,1), addDays(state.matrixBoostAnchor,2)];
+  }
+
+  // Atomic sleep ramp: from current pattern (~2am sleep, ~9-10am wake) down to 12am / 6:40am,
+  // stepping in small holds so it's sustainable, not a jump that breaks on day one.
+  const SLEEP_RAMP_STEPS = [
+    { day:0,  wake:'8:40am', bed:'1:40am' },
+    { day:2,  wake:'8:20am', bed:'1:20am' },
+    { day:4,  wake:'8:00am', bed:'1:00am' },
+    { day:6,  wake:'7:40am', bed:'12:40am' },
+    { day:8,  wake:'7:20am', bed:'12:20am' },
+    { day:10, wake:'7:00am', bed:'12:00am' },
+    { day:12, wake:'6:40am', bed:'12:00am' }, // final target, holds from here on
+  ];
+
+  function getSleepRampAnchor(){
+    if(!state.sleepRampAnchor){
+      state.sleepRampAnchor = todayStr();
+      persist();
+    }
+    return state.sleepRampAnchor;
+  }
+
+  function getSleepRampTarget(dateStr){
+    const anchor = getSleepRampAnchor();
+    const offset = Math.max(0, daysBetween(anchor, dateStr));
+    let chosen = SLEEP_RAMP_STEPS[0];
+    for(const step of SLEEP_RAMP_STEPS){ if(offset >= step.day) chosen = step; }
+    return chosen;
+  }
   const STORAGE_KEY = 'passbook_state_v1';
 
   function subjectTotal(id){ return SUBJECTS[id].chapters.reduce((a,c)=>a+c.videos,0); }
@@ -504,6 +535,8 @@
 
   const DEFAULT_STATE = {
     progress: { bm:1, ma:0, st:0 },
+    matrixBoostAnchor: null,
+    sleepRampAnchor: null,
     logs: {
       '2026-07-24': {
         wake:'No snooze — forced wait through electricity cut',
@@ -581,28 +614,39 @@
     return null;
   }
 
-  function currentWeekInfo(dateStr){
-    for(const w of WEEKS){
-      if(dateStr >= w.start && dateStr <= w.end) return w;
-    }
-    if(dateStr < WEEKS[0].start) return WEEKS[0];
-    return WEEKS[WEEKS.length-1];
+  function remainingVideosTotal(progress){
+    return SUBJECT_ORDER.reduce((a,id)=>a + (subjectTotal(id) - (progress[id]||0)), 0);
   }
 
   function computeTodayTargets(dateStr){
-    const week = currentWeekInfo(dateStr);
-    const dailyTotal = Math.max(1, Math.ceil(week.total/7));
     const targets = {bm:0, ma:0, st:0};
+    const totals = {bm:subjectTotal('bm'), ma:subjectTotal('ma'), st:subjectTotal('st')};
+    const remainingDays = Math.max(1, daysBetween(dateStr, END_DATE) + 1);
+    const remainingTotal = remainingVideosTotal(state.progress);
+    if(remainingTotal <= 0) return targets;
+    const dailyTotal = Math.max(1, Math.ceil(remainingTotal / remainingDays));
     let allocated = 0;
+
+    if(getMatrixBoostDates().includes(dateStr)){
+      const bmChapters = getChapterProgress('bm', state.progress.bm);
+      const matrix = bmChapters.find(c=>c.name==='Matrix');
+      if(matrix && !matrix.isDone){
+        const daysLeftInWindow = getMatrixBoostDates().filter(d=>d>=dateStr).length;
+        const matrixLeft = matrix.total - matrix.done;
+        const boost = Math.min(matrixLeft, Math.max(1, Math.ceil(matrixLeft/daysLeftInWindow)));
+        targets.bm += boost;
+        allocated += boost;
+      }
+    }
+
     let guard = 0;
-    while(allocated < dailyTotal && guard < 100){
+    while(allocated < dailyTotal && guard < 200){
       guard++;
       let any = false;
       for(const id of SUBJECT_ORDER){
         if(allocated >= dailyTotal) break;
-        const total = subjectTotal(id);
         const completed = (state.progress[id]||0) + targets[id];
-        if(completed < total){
+        if(completed < totals[id]){
           targets[id]++;
           allocated++;
           any = true;
@@ -613,49 +657,76 @@
     return targets;
   }
 
-  function simulateWeeklyPlan(){
-    const sim = {bm:0, ma:0, st:0};
+  function buildForwardPlan(){
+    const sim = {...state.progress};
     const totals = {bm:subjectTotal('bm'), ma:subjectTotal('ma'), st:subjectTotal('st')};
-    const results = [];
-    WEEKS.forEach(w=>{
-      const dailyTotal = Math.max(1, Math.ceil(w.total/7));
-      const startSnapshot = {...sim};
-      for(let day=0; day<7; day++){
-        let allocated = 0, guard = 0;
-        while(allocated < dailyTotal && guard < 100){
-          guard++;
-          let any = false;
-          for(const id of SUBJECT_ORDER){
-            if(allocated >= dailyTotal) break;
-            if(sim[id] < totals[id]){
-              sim[id]++;
-              allocated++;
-              any = true;
-            }
-          }
-          if(!any) break;
+    const days = [];
+    let date = todayStr();
+    let guardDays = 0;
+    while(date <= END_DATE && guardDays < 400){
+      guardDays++;
+      const remainingDays = Math.max(1, daysBetween(date, END_DATE) + 1);
+      const remainingTotal = SUBJECT_ORDER.reduce((a,id)=>a+(totals[id]-sim[id]),0);
+      const before = {...sim};
+      if(remainingTotal <= 0){
+        days.push({date, before, after:{...sim}});
+        date = addDays(date,1);
+        continue;
+      }
+      const dailyTotal = Math.max(1, Math.ceil(remainingTotal/remainingDays));
+      let allocated = 0;
+      if(getMatrixBoostDates().includes(date)){
+        const bmChapters = getChapterProgress('bm', sim.bm);
+        const matrix = bmChapters.find(c=>c.name==='Matrix');
+        if(matrix && !matrix.isDone){
+          const daysLeftInWindow = getMatrixBoostDates().filter(d=>d>=date).length;
+          const matrixLeft = matrix.total - matrix.done;
+          const boost = Math.min(matrixLeft, Math.max(1, Math.ceil(matrixLeft/daysLeftInWindow)));
+          sim.bm = Math.min(totals.bm, sim.bm + boost);
+          allocated += boost;
         }
       }
-      results.push({
-        week: w.week, start: w.start, end: w.end,
-        gained: SUBJECT_ORDER.reduce((acc,id)=>{ acc[id] = sim[id]-startSnapshot[id]; return acc; }, {}),
-        cumulative: {...sim}
-      });
-    });
-    return results;
+      let guard = 0;
+      while(allocated < dailyTotal && guard < 200){
+        guard++;
+        let any = false;
+        for(const id of SUBJECT_ORDER){
+          if(allocated >= dailyTotal) break;
+          if(sim[id] < totals[id]){
+            sim[id]++;
+            allocated++;
+            any = true;
+          }
+        }
+        if(!any) break;
+      }
+      days.push({date, before, after:{...sim}});
+      date = addDays(date,1);
+    }
+    return days;
+  }
+
+  function groupIntoWeeks(days){
+    const weeks = [];
+    for(let i=0;i<days.length;i+=7){
+      weeks.push(days.slice(i,i+7));
+    }
+    return weeks;
   }
 
   function renderWeeklyPlan(){
     const planBody = document.getElementById('planBody');
     planBody.innerHTML = '';
-    const plan = simulateWeeklyPlan();
-    plan.forEach(wk=>{
+    const groups = groupIntoWeeks(buildForwardPlan());
+    groups.forEach((chunk, idx)=>{
       const row = document.createElement('div');
       row.className = 'week-row';
+      const startProg = chunk[0].before;
+      const endProg = chunk[chunk.length-1].after;
       const subjLines = SUBJECT_ORDER.map(id=>{
-        const gained = wk.gained[id];
-        if(gained <= 0) return `<div class="task-time">${SUBJECTS[id].name}: no videos this week (already finished)</div>`;
-        const chapters = getChapterProgress(id, wk.cumulative[id]);
+        const gained = endProg[id]-startProg[id];
+        if(gained <= 0) return `<div class="task-time">${SUBJECTS[id].name}: no videos this stretch (already finished)</div>`;
+        const chapters = getChapterProgress(id, endProg[id]);
         const cleared = chapters.filter(c=>c.isDone).map(c=>c.name);
         const active = chapters.find(c=>c.isActive);
         let desc = '';
@@ -665,9 +736,9 @@
         return `<div class="task-time"><b>${SUBJECTS[id].name}</b> +${gained} videos — ${desc}</div>`;
       }).join('');
       row.innerHTML = `
-        <div class="week-tag">WK ${wk.week}</div>
+        <div class="week-tag">WK ${idx+1}</div>
         <div class="week-body">
-          <div class="week-range">${fmtDate(wk.start)} – ${fmtDate(wk.end)}</div>
+          <div class="week-range">${fmtDate(chunk[0].date)} – ${fmtDate(chunk[chunk.length-1].date)}</div>
           ${subjLines}
         </div>`;
       planBody.appendChild(row);
@@ -703,48 +774,20 @@
     return labels.map(l=> l.from===l.to ? `${l.chapter} v${l.from}` : `${l.chapter} v${l.from}-${l.to}`).join(', ');
   }
 
-  function simulateDailyPlan(){
-    const sim = {bm:0, ma:0, st:0};
-    const totals = {bm:subjectTotal('bm'), ma:subjectTotal('ma'), st:subjectTotal('st')};
-    const days = [];
-    WEEKS.forEach(w=>{
-      const dailyTotal = Math.max(1, Math.ceil(w.total/7));
-      for(let i=0;i<7;i++){
-        const date = addDays(w.start, i);
-        const before = {...sim};
-        let allocated = 0, guard = 0;
-        while(allocated < dailyTotal && guard < 100){
-          guard++;
-          let any = false;
-          for(const id of SUBJECT_ORDER){
-            if(allocated >= dailyTotal) break;
-            if(sim[id] < totals[id]){
-              sim[id]++;
-              allocated++;
-              any = true;
-            }
-          }
-          if(!any) break;
-        }
-        days.push({ date, week:w.week, before, after:{...sim} });
-      }
-    });
-    return days;
-  }
-
   function renderDailyPlan(){
     const body = document.getElementById('dailyPlanBody');
     body.innerHTML = '';
-    const days = simulateDailyPlan();
+    const groups = groupIntoWeeks(buildForwardPlan());
     const t = todayStr();
-    WEEKS.forEach(w=>{
+    groups.forEach((chunk, idx)=>{
       const details = document.createElement('details');
       details.className = 'week-accordion';
-      if(t >= w.start && t <= w.end) details.open = true;
+      if(idx === 0) details.open = true;
+      const weekTotal = chunk.reduce((a,d)=>a+SUBJECT_ORDER.reduce((s,id)=>s+(d.after[id]-d.before[id]),0),0);
       const summary = document.createElement('summary');
-      summary.innerHTML = `<span>Week ${w.week} · ${fmtDate(w.start)} – ${fmtDate(w.end)}</span><span>${w.total} videos</span>`;
+      summary.innerHTML = `<span>Week ${idx+1} · ${fmtDate(chunk[0].date)} – ${fmtDate(chunk[chunk.length-1].date)}</span><span>${weekTotal} videos</span>`;
       details.appendChild(summary);
-      days.filter(d=>d.week===w.week).forEach(d=>{
+      chunk.forEach(d=>{
         const row = document.createElement('div');
         row.className = 'day-row';
         const parts = SUBJECT_ORDER.map(id=>{
@@ -893,6 +936,9 @@
     }
     document.getElementById('wakeInput').value = log.wake || '';
     document.getElementById('notesInput').value = log.notes || '';
+    const rampTarget = getSleepRampTarget(t);
+    document.getElementById('sleepRampHint').textContent =
+      `Ramp target for today — sleep by ${rampTarget.bed}, wake by ${rampTarget.wake} (moves closer to 12am/6:40am over ~2 weeks, then holds)`;
 
     taskList.querySelectorAll('[data-mark]').forEach(btn=>{
       btn.addEventListener('click', ()=> markVideoDone(btn.getAttribute('data-mark')));
@@ -927,30 +973,28 @@
     // Roadmap
     const roadmapBody = document.getElementById('roadmapBody');
     roadmapBody.innerHTML = '';
-    const totalCompletedAll = SUBJECT_ORDER.reduce((a,id)=>a+(state.progress[id]||0),0);
-    let cumulativeTarget = 0;
-    WEEKS.forEach(w=>{
-      cumulativeTarget += w.total;
-      let status, statusClass;
-      const isCurrent = t >= w.start && t <= w.end;
-      const isPast = t > w.end;
-      const isFuture = t < w.start;
-      if(isFuture){ status='upcoming'; statusClass='st-pending'; }
-      else if(isCurrent){
-        status = totalCompletedAll >= (cumulativeTarget - w.total + Math.ceil((daysBetween(w.start,t)+1)/7*w.total)) ? 'on pace' : 'watch pace';
-        statusClass = status==='on pace' ? 'st-current' : 'st-behind';
-      } else if(isPast){
-        status = totalCompletedAll >= cumulativeTarget ? 'cleared' : 'behind';
-        statusClass = totalCompletedAll >= cumulativeTarget ? 'st-ahead' : 'st-behind';
-      }
+    const remainingTotalAll = remainingVideosTotal(state.progress);
+    const daysLeftAll = Math.max(1, daysBetween(t, END_DATE) + 1);
+    const paceNeeded = (remainingTotalAll/daysLeftAll).toFixed(1);
+    const summaryDiv = document.createElement('div');
+    summaryDiv.className = 'week-range';
+    summaryDiv.style.marginBottom = '10px';
+    summaryDiv.innerHTML = `<b>${remainingTotalAll}</b> videos remaining across all 3 subjects &nbsp;·&nbsp; <b>${daysLeftAll}</b> days until Aug 31 &nbsp;·&nbsp; needed pace: <b>${paceNeeded}/day</b>`;
+    roadmapBody.appendChild(summaryDiv);
+
+    const roadmapGroups = groupIntoWeeks(buildForwardPlan());
+    let cumProgress = SUBJECT_ORDER.reduce((a,id)=>a+(state.progress[id]||0),0);
+    roadmapGroups.forEach((chunk, idx)=>{
+      const gained = chunk.reduce((a,d)=>a+SUBJECT_ORDER.reduce((s,id)=>s+(d.after[id]-d.before[id]),0),0);
+      cumProgress += gained;
       const row = document.createElement('div');
       row.className = 'week-row';
       row.innerHTML = `
-        <div class="week-tag">WK ${w.week}</div>
+        <div class="week-tag">WK ${idx+1}</div>
         <div class="week-body">
-          <div class="week-range">${fmtDate(w.start)} – ${fmtDate(w.end)} · target ${w.total} videos (cum. ${cumulativeTarget})</div>
+          <div class="week-range">${fmtDate(chunk[0].date)} – ${fmtDate(chunk[chunk.length-1].date)} · target ${gained} videos (cum. ${cumProgress})</div>
         </div>
-        <div class="week-status ${statusClass}">${status}</div>`;
+        <div class="week-status ${idx===0?'st-current':'st-pending'}">${idx===0?'this week':'upcoming'}</div>`;
       roadmapBody.appendChild(row);
     });
 
