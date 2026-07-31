@@ -849,6 +849,11 @@
         return null;
       }
 
+      function getRotatedOrder(dateStr) {
+        const offset = ((daysBetween(START_DATE, dateStr) % 3) + 3) % 3;
+        return SUBJECT_ORDER.slice(offset).concat(SUBJECT_ORDER.slice(0, offset));
+      }
+
       function remainingVideosTotal(progress) {
         return SUBJECT_ORDER.reduce((a, id) => a + (subjectTotal(id) - (progress[id] || 0)), 0);
       }
@@ -875,10 +880,11 @@
         }
 
         let guard = 0;
+        const order1 = getRotatedOrder(dateStr);
         while (allocated < dailyTotal && guard < 200) {
           guard++;
           let any = false;
-          for (const id of SUBJECT_ORDER) {
+          for (const id of order1) {
             if (allocated >= dailyTotal) break;
             const completed = (state.progress[id] || 0) + targets[id];
             if (completed < totals[id]) {
@@ -922,10 +928,11 @@
             }
           }
           let guard = 0;
+          const order2 = getRotatedOrder(date);
           while (allocated < dailyTotal && guard < 200) {
             guard++;
             let any = false;
-            for (const id of SUBJECT_ORDER) {
+            for (const id of order2) {
               if (allocated >= dailyTotal) break;
               if (sim[id] < totals[id]) {
                 sim[id]++;
@@ -961,9 +968,10 @@
           const subjLines = SUBJECT_ORDER.map(id => {
             const gained = endProg[id] - startProg[id];
             if (gained <= 0) return `<div class="task-time">${SUBJECTS[id].name}: no videos this stretch (already finished)</div>`;
-            const chapters = getChapterProgress(id, endProg[id]);
-            const cleared = chapters.filter(c => c.isDone).map(c => c.name);
-            const active = chapters.find(c => c.isActive);
+            const chaptersBefore = getChapterProgress(id, startProg[id]);
+            const chaptersAfter = getChapterProgress(id, endProg[id]);
+            const cleared = chaptersAfter.filter((c, i) => c.isDone && !chaptersBefore[i].isDone).map(c => c.name);
+            const active = chaptersAfter.find(c => c.isActive);
             let desc = '';
             if (cleared.length) { desc += 'cleared: ' + cleared.join(', '); }
             if (active) { desc += (desc ? ' · ' : '') + 'in progress: ' + active.name + ' (' + active.done + '/' + active.total + ')'; }
@@ -1151,10 +1159,12 @@
             <button class="btn btn-ghost" data-undo="${id}">undo</button>
           </div>`;
           } else {
+            const completedNow = state.progress[id] || 0;
+            const rangeLabel = rangeLabelForDay(id, completedNow, completedNow + remainingToday);
             row.innerHTML = `
           <div class="task-left">
             <div class="task-subject">${SUBJECTS[id].name}</div>
-            <div class="task-desc">Watch + practice <b>${info.chapterName}</b> — video ${info.videoNum} of ${info.chapterTotal}</div>
+            <div class="task-desc">Watch + practice <b>${rangeLabel}</b></div>
             <div class="task-time">Target today: ${target} video${target > 1 ? 's' : ''} · done so far: ${doneToday}</div>
           </div>
           <div class="btn-row">
