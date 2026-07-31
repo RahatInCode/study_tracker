@@ -643,6 +643,7 @@
     </section>
 
     <p class="footer-note">Data is stored privately to your device via this artifact's storage — not shared.</p>
+    <p class="footer-note"><button class="btn btn-ghost" id="resetBtn">Reset all data</button></p>
   </div>
 
   <script>
@@ -769,17 +770,10 @@
       }
 
       const DEFAULT_STATE = {
-        progress: { bm: 1, ma: 0, st: 0 },
+        progress: { bm: 0, ma: 0, st: 0 },
         matrixBoostAnchor: null,
         sleepRampAnchor: null,
-        logs: {
-          '2026-07-24': {
-            wake: 'No snooze — forced wait through electricity cut',
-            videos: { bm: 1, ma: 0, st: 0 },
-            notes: 'Day 1: Matrix video 1 watched + extra practice problems (chapter already familiar).',
-            revisionDone: []
-          }
-        },
+        logs: {},
         revisionSchedule: []
       };
 
@@ -1305,6 +1299,12 @@
       }
 
       document.getElementById('saveEntryBtn').addEventListener('click', saveEntry);
+      document.getElementById('resetBtn').addEventListener('click', async () => {
+        if (!confirm('This clears ALL progress, history, and streaks on this device. This cannot be undone. Continue?')) return;
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        await persist();
+        render();
+      });
 
       loadState();
     })();
