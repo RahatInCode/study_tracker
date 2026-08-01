@@ -1,1314 +1,1086 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Study Passbook</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap"
-    rel="stylesheet">
-  <style>
-    :root {
-      --paper: #F1E8D0;
-      --paper-deep: #EADFC1;
-      --card: #FBF6E9;
-      --rule: #C9B98E;
-      --rule-red: #B0554A;
-      --ink: #20293F;
-      --ink-soft: #4B5470;
-      --brass: #A07C2E;
-      --brass-deep: #8A6A24;
-      --red: #9C3B2E;
-      --green: #3E6B4F;
-      --shadow: 0 1px 2px rgba(32, 41, 63, 0.06), 0 4px 14px rgba(32, 41, 63, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      background:
-        repeating-linear-gradient(var(--paper) 0px, var(--paper) 27px, var(--rule) 28px),
-        var(--paper);
-      background-position: 0 90px;
-      color: var(--ink);
-      font-family: 'Inter', sans-serif;
-      padding: 0 0 60px 0;
-      min-height: 100vh;
-    }
-
-    .rule-margin {
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      left: 38px;
-      width: 2px;
-      background: var(--rule-red);
-      opacity: 0.35;
-      z-index: 0;
-    }
-
-    .wrap {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 28px 20px 0 52px;
-      position: relative;
-      z-index: 1;
-    }
-
-    header.cover {
-      background: var(--ink);
-      color: var(--paper);
-      border-radius: 10px;
-      padding: 26px 24px 22px;
-      box-shadow: var(--shadow);
-      position: relative;
-      overflow: hidden;
-      border: 1px solid #14192a;
-    }
-
-    header.cover::before {
-      content: "";
-      position: absolute;
-      inset: 6px;
-      border: 1px solid rgba(241, 232, 208, 0.25);
-      border-radius: 6px;
-      pointer-events: none;
-    }
-
-    .cover-eyebrow {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 11px;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-      color: #C9B98E;
-      margin: 0 0 6px;
-    }
-
-    .cover-title {
-      font-family: 'Fraunces', serif;
-      font-weight: 700;
-      font-size: 28px;
-      margin: 0;
-      letter-spacing: .01em;
-    }
-
-    .cover-sub {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 12px;
-      color: #C9B98E;
-      margin-top: 8px;
-    }
-
-    .stamp {
-      position: absolute;
-      top: 20px;
-      right: 20px;
-      border: 2px solid var(--red);
-      color: var(--red);
-      background: rgba(156, 59, 46, 0.08);
-      border-radius: 6px;
-      padding: 8px 12px;
-      transform: rotate(6deg);
-      font-family: 'IBM Plex Mono', monospace;
-      text-align: center;
-      line-height: 1.1;
-    }
-
-    .stamp .n {
-      font-size: 22px;
-      font-weight: 600;
-    }
-
-    .stamp .l {
-      font-size: 9px;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--rule);
-      border-radius: 8px;
-      padding: 20px;
-      margin-top: 18px;
-      box-shadow: var(--shadow);
-    }
-
-    .card h2 {
-      font-family: 'Fraunces', serif;
-      font-size: 16px;
-      margin: 0 0 4px;
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-    }
-
-    .card h2 .idx {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 11px;
-      color: var(--brass-deep);
-      border: 1px solid var(--brass-deep);
-      border-radius: 3px;
-      padding: 1px 5px;
-    }
-
-    .card .hint {
-      font-size: 12px;
-      color: var(--ink-soft);
-      margin: 0 0 14px;
-    }
-
-    /* Today entry */
-    .today-date {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 12px;
-      color: var(--ink-soft);
-      margin-bottom: 14px;
-    }
-
-    .task-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 0;
-      border-top: 1px dashed var(--rule);
-    }
-
-    .task-row:first-of-type {
-      border-top: none;
-    }
-
-    .task-left {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .task-subject {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 10px;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      color: var(--brass-deep);
-      margin-bottom: 2px;
-    }
-
-    .task-desc {
-      font-size: 14px;
-    }
-
-    .task-desc b {
-      font-weight: 600;
-    }
-
-    .task-time {
-      font-size: 12px;
-      color: var(--ink-soft);
-      margin-top: 2px;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 6px;
-      padding: 9px 14px;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 12px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-primary {
-      background: var(--ink);
-      color: var(--paper);
-    }
-
-    .btn-primary:hover {
-      background: #151b2c;
-    }
-
-    .btn-ghost {
-      background: transparent;
-      border: 1px solid var(--rule);
-      color: var(--ink-soft);
-      padding: 6px 9px;
-    }
-
-    .btn-done {
-      background: var(--green);
-      color: #fff;
-    }
-
-    .btn-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .all-done {
-      text-align: center;
-      padding: 14px 0 4px;
-      color: var(--green);
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 13px;
-    }
-
-    .field {
-      margin-top: 14px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: .06em;
-      color: var(--ink-soft);
-      margin-bottom: 5px;
-      font-family: 'IBM Plex Mono', monospace;
-    }
-
-    .field input,
-    .field textarea {
-      width: 100%;
-      border: 1px solid var(--rule);
-      border-radius: 5px;
-      background: #fff;
-      padding: 9px 10px;
-      font-family: 'Inter', sans-serif;
-      font-size: 13px;
-      color: var(--ink);
-    }
-
-    .field textarea {
-      min-height: 56px;
-      resize: vertical;
-    }
-
-    .save-line {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 12px;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .save-note {
-      font-size: 11px;
-      color: var(--ink-soft);
-      font-family: 'IBM Plex Mono', monospace;
-    }
-
-    /* Ledger */
-    .subj-block {
-      margin-bottom: 20px;
-    }
-
-    .subj-block:last-child {
-      margin-bottom: 0;
-    }
-
-    .subj-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 6px;
-    }
-
-    .subj-name {
-      font-weight: 600;
-      font-size: 14px;
-    }
-
-    .subj-exam {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 10px;
-      color: var(--ink-soft);
-    }
-
-    .subj-balance {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 12px;
-      color: var(--brass-deep);
-    }
-
-    .bar {
-      height: 8px;
-      border-radius: 4px;
-      background: var(--paper-deep);
-      overflow: hidden;
-      border: 1px solid var(--rule);
-    }
-
-    .bar-fill {
-      height: 100%;
-      background: var(--brass);
-    }
-
-    .chapters {
-      margin-top: 8px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .chip {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 10.5px;
-      padding: 4px 8px;
-      border-radius: 20px;
-      border: 1px solid var(--rule);
-      color: var(--ink-soft);
-      background: var(--paper);
-    }
-
-    .chip.done {
-      border-color: var(--green);
-      color: var(--green);
-      background: rgba(62, 107, 79, 0.08);
-    }
-
-    .chip.active {
-      border-color: var(--brass-deep);
-      color: var(--brass-deep);
-      font-weight: 600;
-    }
-
-    /* Roadmap */
-    .week-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 0;
-      border-top: 1px dashed var(--rule);
-    }
-
-    .week-row:first-of-type {
-      border-top: none;
-    }
-
-    .week-tag {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 11px;
-      width: 52px;
-      flex-shrink: 0;
-      color: var(--ink-soft);
-    }
-
-    .week-body {
-      flex: 1;
-    }
-
-    .week-range {
-      font-size: 11px;
-      color: var(--ink-soft);
-      font-family: 'IBM Plex Mono', monospace;
-      margin-bottom: 4px;
-    }
-
-    .week-status {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 10px;
-      flex-shrink: 0;
-    }
-
-    .st-current {
-      background: rgba(160, 124, 46, 0.15);
-      color: var(--brass-deep);
-    }
-
-    .st-ahead {
-      background: rgba(62, 107, 79, 0.15);
-      color: var(--green);
-    }
-
-    .st-behind {
-      background: rgba(156, 59, 46, 0.15);
-      color: var(--red);
-    }
-
-    .st-pending {
-      background: var(--paper-deep);
-      color: var(--ink-soft);
-    }
-
-    /* Revision */
-    .rev-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-top: 1px dashed var(--rule);
-      gap: 10px;
-    }
-
-    .rev-item:first-of-type {
-      border-top: none;
-    }
-
-    .rev-name {
-      font-size: 13px;
-    }
-
-    .rev-due {
-      font-size: 11px;
-      color: var(--red);
-      font-family: 'IBM Plex Mono', monospace;
-    }
-
-    .empty-note {
-      font-size: 13px;
-      color: var(--ink-soft);
-      text-align: center;
-      padding: 10px 0;
-    }
-
-    /* History */
-    .hist-item {
-      padding: 12px 0;
-      border-top: 1px dashed var(--rule);
-    }
-
-    .hist-item:first-of-type {
-      border-top: none;
-    }
-
-    .hist-date {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .hist-meta {
-      font-size: 12px;
-      color: var(--ink-soft);
-      margin-top: 3px;
-    }
-
-    .hist-notes {
-      font-size: 12.5px;
-      margin-top: 5px;
-      color: var(--ink);
-    }
-
-    /* Day by day */
-    .week-accordion {
-      border: 1px solid var(--rule);
-      border-radius: 6px;
-      margin-bottom: 8px;
-      overflow: hidden;
-      background: var(--paper);
-    }
-
-    .week-accordion summary {
-      cursor: pointer;
-      padding: 10px 12px;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 12px;
-      color: var(--ink);
-      background: var(--paper-deep);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .week-accordion summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .day-row {
-      display: flex;
-      gap: 10px;
-      padding: 8px 12px;
-      border-top: 1px dashed var(--rule);
-      font-size: 12.5px;
-      align-items: baseline;
-    }
-
-    .day-date {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 11px;
-      color: var(--ink-soft);
-      width: 74px;
-      flex-shrink: 0;
-    }
-
-    .day-tasks {
-      flex: 1;
-    }
-
-    .day-tasks .none {
-      color: var(--ink-soft);
-      font-style: italic;
-    }
-
-    .footer-note {
-      text-align: center;
-      font-size: 11px;
-      color: var(--ink-soft);
-      margin-top: 24px;
-      font-family: 'IBM Plex Mono', monospace;
-    }
-
-    @media (max-width:480px) {
-      .wrap {
-        padding-left: 34px;
-      }
-
-      .rule-margin {
-        left: 22px;
-      }
-
-      .cover-title {
-        font-size: 22px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Passbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F1E9D6;
+    --paper-line:#D8C89E;
+    --paper-line-soft:#E4D6B0;
+    --card:#FBF6E8;
+    --ink:#221F16;
+    --ink-soft:#5B5340;
+    --red:#8A2E24;
+    --red-soft:#C9877C;
+    --green:#2E5E3E;
+    --green-soft:#8FB89B;
+    --brass:#A9782F;
+    --brass-soft:#D8B876;
+    --shadow: rgba(34,31,22,0.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image:
+      repeating-linear-gradient(var(--paper), var(--paper) 27px, var(--paper-line-soft) 28px);
+    color:var(--ink);
+    font-family:'IBM Plex Mono', monospace;
+    padding:24px 14px 80px;
+    min-height:100vh;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+  h1,h2,h3{font-family:'Fraunces', serif; margin:0; font-weight:700;}
+  .cover{
+    background:var(--card);
+    border:1px solid var(--paper-line);
+    border-radius:6px;
+    padding:22px 20px;
+    box-shadow:0 6px 0 -2px var(--shadow), 0 8px 18px var(--shadow);
+    position:relative;
+    overflow:hidden;
+    margin-bottom:18px;
+  }
+  .cover::before{
+    content:"";
+    position:absolute; inset:8px;
+    border:1px solid var(--brass-soft);
+    border-radius:3px;
+    pointer-events:none;
+    opacity:.6;
+  }
+  .eyebrow{
+    font-size:11px; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--brass); font-weight:600; margin-bottom:6px;
+  }
+  .cover h1{font-size:28px; letter-spacing:.01em;}
+  .cover .sub{font-size:13px; color:var(--ink-soft); margin-top:4px;}
+  .stamp{
+    position:absolute; top:14px; right:14px;
+    width:88px; height:88px;
+    border-radius:50%;
+    border:3px double var(--red);
+    color:var(--red);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    transform:rotate(-9deg);
+    font-family:'Fraunces', serif;
+    mix-blend-mode:multiply;
+    opacity:.88;
+    text-align:center;
+    line-height:1.05;
+  }
+  .stamp .n{font-size:26px; font-weight:700;}
+  .stamp .lbl{font-size:8px; letter-spacing:.14em; text-transform:uppercase; font-weight:600;}
+  .metrics{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:18px;}
+  .metric{
+    background:var(--paper);
+    border:1px solid var(--paper-line);
+    border-radius:4px;
+    padding:10px 8px;
+    text-align:center;
+  }
+  .metric .v{font-family:'Fraunces',serif; font-size:22px; font-weight:700;}
+  .metric .l{font-size:9.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-soft); margin-top:2px;}
+  .metric.urgent .v{color:var(--red);}
+  .card{
+    background:var(--card);
+    border:1px solid var(--paper-line);
+    border-radius:6px;
+    padding:16px 18px;
+    margin-bottom:16px;
+    box-shadow:0 4px 12px var(--shadow);
+  }
+  .card h2{font-size:16px; display:flex; align-items:center; gap:8px;}
+  .card h2 .idx{color:var(--brass); font-size:12px; letter-spacing:.1em;}
+  .hint{font-size:11.5px; color:var(--ink-soft); margin:4px 0 12px; line-height:1.5;}
+  .ramp-row{display:flex; gap:12px; flex-wrap:wrap; margin-top:8px;}
+  .ramp-box{
+    flex:1; min-width:130px;
+    border:1px dashed var(--brass-soft);
+    border-radius:4px;
+    padding:10px;
+    text-align:center;
+  }
+  .ramp-box .t{font-family:'Fraunces',serif; font-size:19px; font-weight:600;}
+  .ramp-box .l{font-size:9.5px; text-transform:uppercase; color:var(--ink-soft); letter-spacing:.08em;}
+  .subject-block{border-top:1px solid var(--paper-line); padding-top:12px; margin-top:12px;}
+  .subject-block:first-of-type{border-top:none; margin-top:0; padding-top:0;}
+  .subject-title{display:flex; justify-content:space-between; align-items:baseline; font-family:'Fraunces',serif; font-weight:700; font-size:15px;}
+  .subject-title .tag{font-family:'IBM Plex Mono'; font-size:10.5px; background:var(--paper); border:1px solid var(--paper-line); border-radius:20px; padding:2px 9px; color:var(--ink-soft);}
+  .range-line{font-size:12px; color:var(--ink-soft); margin:4px 0 10px;}
+  .video-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:7px 0; border-bottom:1px dotted var(--paper-line);
+    font-size:12.5px; gap:8px;
+  }
+  .video-row:last-child{border-bottom:none;}
+  .video-row .vname{flex:1;}
+  .status-pill{font-size:9.5px; text-transform:uppercase; letter-spacing:.06em; padding:2px 7px; border-radius:20px; border:1px solid; margin-right:6px;}
+  .status-pending{color:var(--ink-soft); border-color:var(--paper-line);}
+  .status-watched{color:var(--brass); border-color:var(--brass-soft);}
+  .status-practiced{color:var(--green); border-color:var(--green-soft);}
+  .btns{display:flex; gap:6px;}
+  button{
+    font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:10.5px;
+    border-radius:4px; border:1px solid var(--ink); background:var(--paper);
+    padding:5px 9px; cursor:pointer; color:var(--ink);
+    transition:transform .08s ease;
+  }
+  button:active{transform:scale(.95);}
+  button.on-watched{background:var(--brass-soft); border-color:var(--brass);}
+  button.on-practiced{background:var(--green-soft); border-color:var(--green); color:#12291c;}
+  button.primary{background:var(--ink); color:var(--card); border-color:var(--ink);}
+  button.danger{background:var(--red); color:var(--card); border-color:var(--red);}
+  button.ghost{background:transparent;}
+  .planb{
+    background:var(--paper); border-left:3px solid var(--red);
+    padding:9px 12px; border-radius:4px; font-size:12px; color:var(--ink-soft); margin-top:10px;
+  }
+  .planb b{color:var(--red);}
+  table.ledger{width:100%; border-collapse:collapse; font-size:11.5px;}
+  table.ledger th{
+    text-align:left; font-size:9.5px; text-transform:uppercase; letter-spacing:.07em;
+    color:var(--ink-soft); border-bottom:1px solid var(--ink); padding:5px 4px;
+  }
+  table.ledger td{padding:6px 4px; border-bottom:1px dotted var(--paper-line); vertical-align:middle;}
+  table.ledger tr.familiar td.name::after{content:" ★"; color:var(--brass);}
+  .bar{background:var(--paper-line-soft); border-radius:20px; height:7px; overflow:hidden; width:90px;}
+  .bar > div{height:100%; background:var(--green);}
+  .rev-item{display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px dotted var(--paper-line); font-size:12px;}
+  .rev-item:last-child{border-bottom:none;}
+  .overdue{color:var(--red); font-weight:600;}
+  .empty{font-size:12px; color:var(--ink-soft); font-style:italic; padding:6px 0;}
+  .footer-row{display:flex; justify-content:space-between; align-items:center; margin-top:22px; font-size:11px; color:var(--ink-soft);}
+  .reset-wrap{display:flex; gap:8px; align-items:center;}
+  .reset-wrap input{
+    font-family:'IBM Plex Mono'; font-size:11px; border:1px solid var(--paper-line);
+    border-radius:4px; padding:5px 7px; width:110px; background:var(--paper); color:var(--ink);
+  }
+  /* setup screen */
+  .setup-sub{margin-bottom:18px;}
+  .setup-ch{display:grid; grid-template-columns:1fr 70px 90px; gap:8px; align-items:center; padding:5px 0; font-size:12px;}
+  .setup-ch input[type=number]{
+    width:100%; font-family:'IBM Plex Mono'; border:1px solid var(--paper-line); border-radius:4px;
+    padding:4px 6px; background:var(--paper); color:var(--ink);
+  }
+  .setup-ch label.fam{display:flex; align-items:center; gap:5px; font-size:10.5px; color:var(--ink-soft);}
+  .note-box{
+    background:var(--paper); border:1px solid var(--paper-line-soft); border-radius:5px;
+    padding:10px 12px; font-size:11.5px; color:var(--ink-soft); margin:14px 0; line-height:1.55;
+  }
+  .toast{
+    position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+    background:var(--ink); color:var(--card); font-size:12px; padding:9px 16px;
+    border-radius:5px; opacity:0; pointer-events:none; transition:opacity .25s ease;
+    font-family:'IBM Plex Mono';
+  }
+  .toast.show{opacity:1;}
+  @media(max-width:520px){
+    .metrics{grid-template-columns:1fr 1fr;}
+    .setup-ch{grid-template-columns:1fr 55px 75px; font-size:11px;}
+  }
+</style>
 </head>
-
 <body>
-  <div class="rule-margin"></div>
-  <div class="wrap">
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
 
-    <header class="cover">
-      <p class="cover-eyebrow">Retake &amp; Improvement — Passbook</p>
-      <h1 class="cover-title">The Study Passbook</h1>
-      <p class="cover-sub" id="coverSub">Business Math · Management Accounting · Statistics</p>
-      <div class="stamp">
-        <div class="n" id="streakN">0</div>
-        <div class="l">day streak</div>
-      </div>
-    </header>
+<script>
+/* ============ CONFIG ============ */
+const DEADLINE = '2026-08-31'; // hard deadline, all videos done by end of this logical day
+const DAY_BOUNDARY_OFFSET_H = 3; // logical day flips at 3:00am, not midnight
+const STORAGE_KEY = 'studyPassbookState_v1';
 
-    <section class="card" id="todayCard">
-      <h2><span class="idx">01</span> Today's Entry</h2>
-      <div class="today-date" id="todayDate">—</div>
-      <div id="taskList"></div>
-      <div id="sleepRampHint" class="task-time" style="margin-top:4px;"></div>
-      <div class="field">
-        <label>Wake time</label>
-        <input type="text" id="wakeInput" placeholder="e.g. 8:40am, or 'snoozed to 9'">
-      </div>
-      <div class="field">
-        <label>Notes (what got in the way, what went right)</label>
-        <textarea id="notesInput" placeholder="Optional — same honesty as the tracking week."></textarea>
-      </div>
-      <div class="save-line">
-        <span class="save-note" id="saveNote"></span>
-        <button class="btn btn-primary" id="saveEntryBtn">Save entry</button>
-      </div>
-    </section>
+// Business Math gets a custom fast-track day-budget per chapter (exam is Oct 1,
+// so it needs to finish early and leave room for repeated revision cycles).
+// Everything else (Management Accounting, Statistics, the global deadline pace)
+// still uses the generic remaining/days-left formula, unchanged.
+const BM_CHAPTER_BUDGETS = { matrix:2, set:6, numberSystem:5, permComb:4, financialMath:2 };
+const BM_EXAM_DATE = '2026-10-01';
+const REVISION_INTERVALS_BM = [4,7,14,21]; // gap in days for revision cycle 1,2,3,4
 
-    <section class="card" id="ledgerCard">
-      <h2><span class="idx">02</span> Ledger — Subject Balances</h2>
-      <p class="hint">Videos completed vs. total. Balance = videos remaining.</p>
-      <div id="ledgerBody"></div>
-    </section>
+const SUBJECT_DEFS = {
+  businessMath: {
+    name: 'Business Math', short:'Biz Math', exam:'~Oct 1',
+    chapters: [
+      {id:'matrix', name:'Matrix', total:6, familiar:true},
+      {id:'set', name:'Set', total:12, familiar:false},
+      {id:'numberSystem', name:'Number System', total:7, familiar:false},
+      {id:'permComb', name:'Permutation & Combination', total:8, familiar:false},
+      {id:'financialMath', name:'Financial Math', total:3, familiar:false},
+    ]
+  },
+  managementAccounting: {
+    name: 'Management Accounting', short:'Man. Acc.', exam:'~Nov',
+    chapters: [
+      {id:'costSheets', name:'Cost Sheets', total:11, familiar:false},
+      {id:'absorptionVariable', name:'Absorption & Variable Costing', total:10, familiar:false},
+      {id:'cvp', name:'Cost Volume Profit', total:9, familiar:false},
+      {id:'relevantCost', name:'Relevant Cost', total:8, familiar:false},
+      {id:'flexibleBudget', name:'Flexible Budget', total:8, familiar:false},
+      {id:'standardCosting', name:'Standard Costing', total:10, familiar:false},
+    ]
+  },
+  statistics: {
+    name: 'Statistics', short:'Stats', exam:'~Nov',
+    chapters: [
+      {id:'dataClassification', name:'Data Classification', total:9, familiar:false},
+      {id:'centralTendency', name:'Central Tendency', total:8, familiar:false},
+      {id:'dispersion', name:'Dispersion', total:8, familiar:false},
+      {id:'correlationRegression', name:'Correlation & Regression', total:8, familiar:false, external:true},
+      {id:'indexNumber', name:'Index Number', total:5, familiar:false},
+    ]
+  }
+};
+const SUBJECT_ORDER = ['businessMath','managementAccounting','statistics'];
 
-    <section class="card" id="roadmapCard">
-      <h2><span class="idx">03</span> Roadmap — 5 Week Plan</h2>
-      <p class="hint">146 videos across 3 subjects, hard deadline Aug 31, 2026. This recalculates every day based on
-        your actual progress — miss a day, and the pace ahead adjusts automatically.</p>
-      <div id="roadmapBody"></div>
-    </section>
+// Business Math accelerated plan: fixed day-budget per chapter (user request, Oct 1 exam,
+// wants it finished fast with room for multiple revision rounds). Only Business Math uses
+// this fixed-window model; other subjects keep the generic remaining/days-left pace.
+const BM_CHAPTER_ORDER = ['matrix','set','numberSystem','permComb','financialMath'];
+const BM_CHAPTER_DAYS = {matrix:2, set:6, numberSystem:5, permComb:4, financialMath:2};
+const REVISION_INTERVALS = { businessMath:[4,10,20] }; // days between spaced-repetition rounds
+function intervalsFor(sid){ return REVISION_INTERVALS[sid] || [4]; }
 
-    <section class="card" id="planCard">
-      <h2><span class="idx">04</span> Planned Breakdown — What Each Week Covers</h2>
-      <p class="hint">Rolling plan from today forward to Aug 31 — recalculates live from your actual progress, so it
-        always matches reality, including missed days.</p>
-      <div id="planBody"></div>
-    </section>
+/* ============ DATE HELPERS (all logic anchored to real dates, nothing hardcoded/absolute) ============ */
+function logicalDateStr(d){
+  const shifted = new Date(d.getTime() - DAY_BOUNDARY_OFFSET_H*60*60*1000);
+  const y = shifted.getFullYear();
+  const m = String(shifted.getMonth()+1).padStart(2,'0');
+  const day = String(shifted.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function todayLogical(){ return logicalDateStr(new Date()); }
+function dateFromStr(s){ return new Date(s+'T00:00:00'); }
+function daysBetween(fromStr, toStr){
+  return Math.round((dateFromStr(toStr) - dateFromStr(fromStr)) / 86400000);
+}
+function addDays(dateStr, n){
+  const d = dateFromStr(dateStr);
+  d.setDate(d.getDate()+n);
+  return logicalDateStr(new Date(d.getTime() + DAY_BOUNDARY_OFFSET_H*60*60*1000 + 60*60*1000));
+}
+function prevDay(dateStr){ return addDays(dateStr, -1); }
+function fmtDateHuman(s){
+  const d = dateFromStr(s);
+  return d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'});
+}
+function toClock12(totalMinutes){
+  let h = Math.floor(totalMinutes/60) % 24;
+  let m = ((totalMinutes % 60)+60)%60;
+  const ampm = h>=12 ? 'PM':'AM';
+  let h12 = h%12; if(h12===0) h12=12;
+  return `${h12}:${String(m).padStart(2,'0')} ${ampm}`;
+}
 
-    <section class="card" id="dailyPlanCard">
-      <h2><span class="idx">05</span> Day-by-Day Plan</h2>
-      <p class="hint">Exact video targets for every day, grouped by week, starting from today. Recalculates live from
-        your actual progress — this always matches Today's Entry.</p>
-      <div id="dailyPlanBody"></div>
-    </section>
+/* ============ STATE ============ */
+let state = null;
+let loadFailedThisSession = false;
 
-    <section class="card" id="revisionCard">
-      <h2><span class="idx">06</span> Revision Due</h2>
-      <p class="hint">Chapters get flagged automatically ~4 days after you finish them.</p>
-      <div id="revisionBody"></div>
-    </section>
+function freshState(){
+  const subjects = {};
+  SUBJECT_ORDER.forEach(sid=>{
+    const def = SUBJECT_DEFS[sid];
+    subjects[sid] = {
+      chapters: def.chapters.map(c=>({
+        id:c.id, name:c.name, total:c.total, familiar:c.familiar, external:!!c.external,
+        completedOn:null, activeSince:null,
+        videos: Array.from({length:c.total}, ()=>({status:'pending', watchedOn:null, practicedOn:null}))
+      }))
+    };
+  });
+  return {
+    version:1,
+    setupDone:false,
+    startDate:null,
+    subjects,
+    rotationIndex:0,
+    lastRotationDate:null,
+    revisions:[], // {subjectId, chapterId, dueDate, done, doneOn}
+  };
+}
 
-    <section class="card" id="historyCard">
-      <h2><span class="idx">07</span> History</h2>
-      <div id="historyBody"></div>
-    </section>
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return freshState();
+    const parsed = JSON.parse(raw);
+    if(!parsed || !parsed.subjects) throw new Error('malformed');
+    return parsed;
+  }catch(e){
+    // Never overwrite real saved data on a failed read.
+    // Use defaults for THIS session only; do not save until a real user action occurs.
+    loadFailedThisSession = true;
+    console.warn('Failed to load saved progress, using session default:', e);
+    return freshState();
+  }
+}
 
-    <p class="footer-note">Data is stored privately to your device via this artifact's storage — not shared.</p>
-    <p class="footer-note"><button class="btn btn-ghost" id="resetBtn">Reset all data</button></p>
-  </div>
-
-  <script>
-    (function () {
-      if (typeof window.storage === 'undefined') {
-        window.storage = {
-          async get(key, shared) {
-            const k = (shared ? 'shared:' : 'p:') + key;
-            const raw = localStorage.getItem(k);
-            if (raw === null) throw new Error('key not found: ' + key);
-            return { key, value: raw, shared: !!shared };
-          },
-          async set(key, value, shared) {
-            const k = (shared ? 'shared:' : 'p:') + key;
-            localStorage.setItem(k, value);
-            return { key, value, shared: !!shared };
-          },
-          async delete(key, shared) {
-            const k = (shared ? 'shared:' : 'p:') + key;
-            localStorage.removeItem(k);
-            return { key, deleted: true, shared: !!shared };
-          },
-          async list(prefix, shared) {
-            const pre = (shared ? 'shared:' : 'p:') + (prefix || '');
-            const keys = Object.keys(localStorage).filter(k => k.startsWith(pre)).map(k => k.slice((shared ? 'shared:' : 'p:').length));
-            return { keys, prefix, shared: !!shared };
-          }
-        };
-      }
-    })();
-    (function () {
-      const SUBJECTS = {
-        bm: {
-          id: 'bm', name: 'Business Math', exam: 'Exam ~Oct 1', chapters: [
-            { name: 'Matrix', videos: 6 },
-            { name: 'Set', videos: 12 },
-            { name: 'Number System', videos: 7 },
-            { name: 'Permutation & Combination', videos: 8 },
-            { name: 'Financial Math', videos: 3 },
-          ]
-        },
-        ma: {
-          id: 'ma', name: 'Management Accounting', exam: 'Exam ~Nov', chapters: [
-            { name: 'Cost Sheets', videos: 11 },
-            { name: 'Absorption & Variable Costing', videos: 10 },
-            { name: 'Cost Volume Profit', videos: 9 },
-            { name: 'Relevant Cost', videos: 8 },
-            { name: 'Flexible Budget', videos: 8 },
-            { name: 'Standard Costing', videos: 10 },
-          ]
-        },
-        st: {
-          id: 'st', name: 'Statistics', exam: 'Exam ~Nov', chapters: [
-            { name: 'Chapter 1', videos: 9 },
-            { name: 'Chapter 2', videos: 9 },
-            { name: 'Chapter 3', videos: 9 },
-            { name: 'Chapter 4', videos: 9 },
-            { name: 'Chapter 5', videos: 9 },
-            { name: 'Chapter 6', videos: 9 },
-          ]
-        },
+function migrateState(s){
+  let changed = false;
+  SUBJECT_ORDER.forEach(sid=>{
+    const defIds = SUBJECT_DEFS[sid].chapters.map(c=>c.id).join(',');
+    const curIds = ((s.subjects[sid]&&s.subjects[sid].chapters)||[]).map(c=>c.id).join(',');
+    if(defIds !== curIds){
+      s.subjects[sid] = {
+        chapters: SUBJECT_DEFS[sid].chapters.map(c=>({
+          id:c.id, name:c.name, total:c.total, familiar:c.familiar, external:!!c.external,
+          completedOn:null,
+          videos: Array.from({length:c.total}, ()=>({status:'pending', watchedOn:null, practicedOn:null}))
+        }))
       };
-      const SUBJECT_ORDER = ['bm', 'ma', 'st'];
-      const START_DATE = '2026-07-24';
-      const END_DATE = '2026-08-31'; // hard deadline: Business Math + Management Accounting + Statistics finished within August, no matter what
-      const REVISION_GAP_DAYS = 4;
+      changed = true;
+    }
+  });
+  if(changed){
+    s.revisions = (s.revisions||[]).filter(r=>
+      SUBJECT_DEFS[r.subjectId] && SUBJECT_DEFS[r.subjectId].chapters.some(c=>c.id===r.chapterId)
+    );
+    showToast('Statistics chapters updated to match your real syllabus \u2014 progress for that subject was reset, everything else kept');
+  }
+  return changed;
+}
 
-      function getMatrixBoostDates() {
-        if (!state.matrixBoostAnchor) {
-          state.matrixBoostAnchor = todayStr();
-          persist();
-        }
-        return [state.matrixBoostAnchor, addDays(state.matrixBoostAnchor, 1), addDays(state.matrixBoostAnchor, 2)];
+function ensureBmPlanStart(s){
+  if(!s.bmPlanStart){
+    s.bmPlanStart = todayLogical();
+    return true;
+  }
+  return false;
+}
+
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }catch(e){
+    showToast('Could not save (storage full or blocked)');
+  }
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._tm);
+  showToast._tm = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+/* ============ DERIVED / COMPUTED LOGIC ============ */
+function daysLeftFromToday(){
+  const today = todayLogical();
+  const raw = daysBetween(today, DEADLINE) + 1; // include today as a working day
+  return Math.max(1, raw);
+}
+
+function subjectRemainingUnits(sid){
+  let remaining = 0;
+  state.subjects[sid].chapters.forEach(ch=>{
+    ch.videos.forEach(v=>{ if(v.status !== 'practiced') remaining++; });
+  });
+  return remaining;
+}
+function totalRemainingUnits(){
+  return SUBJECT_ORDER.reduce((s,sid)=>s+subjectRemainingUnits(sid),0);
+}
+function subjectTotalVideos(sid){
+  return state.subjects[sid].chapters.reduce((s,c)=>s+c.total,0);
+}
+function subjectPracticedCount(sid){
+  let n=0;
+  state.subjects[sid].chapters.forEach(ch=>ch.videos.forEach(v=>{ if(v.status==='practiced') n++; }));
+  return n;
+}
+
+function ensureRotation(){
+  const today = todayLogical();
+  if(state.lastRotationDate !== today){
+    if(state.lastRotationDate !== null){
+      state.rotationIndex = (state.rotationIndex + 1) % SUBJECT_ORDER.length;
+    }
+    state.lastRotationDate = today;
+    saveState();
+  }
+}
+function rotatedSubjectOrder(){
+  const n = SUBJECT_ORDER.length;
+  const out = [];
+  for(let i=0;i<n;i++) out.push(SUBJECT_ORDER[(state.rotationIndex+i)%n]);
+  return out;
+}
+
+// ordered pending videos for a subject: familiar chapters first, then declared order
+function pendingVideosOrdered(sid){
+  const chapters = state.subjects[sid].chapters;
+  const ordered = [...chapters].sort((a,b)=> (b.familiar?1:0) - (a.familiar?1:0));
+  const list = [];
+  ordered.forEach(ch=>{
+    ch.videos.forEach((v, idx)=>{
+      if(v.status !== 'practiced'){
+        list.push({chapterId:ch.id, chapterName:ch.name, videoIndex:idx, status:v.status, familiar:ch.familiar});
       }
+    });
+  });
+  return list;
+}
 
-      // Atomic sleep ramp: from current pattern (~2am sleep, ~9-10am wake) down to 12am / 6:40am,
-      // stepping in small holds so it's sustainable, not a jump that breaks on day one.
-      const SLEEP_RAMP_STEPS = [
-        { day: 0, wake: '8:40am', bed: '1:40am' },
-        { day: 2, wake: '8:20am', bed: '1:20am' },
-        { day: 4, wake: '8:00am', bed: '1:00am' },
-        { day: 6, wake: '7:40am', bed: '12:40am' },
-        { day: 8, wake: '7:20am', bed: '12:20am' },
-        { day: 10, wake: '7:00am', bed: '12:00am' },
-        { day: 12, wake: '6:40am', bed: '12:00am' }, // final target, holds from here on
-      ];
+function subjectDailyTarget(sid){
+  const remaining = subjectRemainingUnits(sid);
+  const daysLeft = daysLeftFromToday();
+  if(remaining<=0) return 0;
+  return Math.min(remaining, Math.ceil(remaining/daysLeft));
+}
 
-      function getSleepRampAnchor() {
-        if (!state.sleepRampAnchor) {
-          state.sleepRampAnchor = todayStr();
-          persist();
-        }
-        return state.sleepRampAnchor;
-      }
+// ---- Business Math fixed per-chapter window (accelerated plan) ----
+function bmWindowStart(chapterId){
+  let offset = 0;
+  for(const cid of BM_CHAPTER_ORDER){
+    if(cid===chapterId) break;
+    offset += BM_CHAPTER_DAYS[cid];
+  }
+  return addDays(state.bmPlanStart, offset);
+}
+function bmActiveChapter(){
+  const chapters = state.subjects.businessMath.chapters;
+  for(const cid of BM_CHAPTER_ORDER){
+    const ch = chapters.find(c=>c.id===cid);
+    if(ch && ch.videos.some(v=>v.status!=='practiced')) return ch;
+  }
+  return null;
+}
+function bmChapterTarget(ch){
+  const remaining = ch.videos.filter(v=>v.status!=='practiced').length;
+  if(remaining<=0) return 0;
+  const winStart = bmWindowStart(ch.id);
+  const today = todayLogical();
+  let elapsed = daysBetween(winStart, today);
+  if(elapsed<0) elapsed = 0;
+  const totalDays = BM_CHAPTER_DAYS[ch.id];
+  const remainingDays = Math.max(1, totalDays - elapsed);
+  return Math.min(remaining, Math.ceil(remaining/remainingDays));
+}
+function getTodaysTaskList(sid){
+  if(sid==='businessMath'){
+    const ch = bmActiveChapter();
+    if(!ch) return {target:0, list:[]};
+    const target = bmChapterTarget(ch);
+    const list = ch.videos
+      .map((v,idx)=>({v,idx}))
+      .filter(o=>o.v.status!=='practiced')
+      .slice(0, Math.max(target,0))
+      .map(o=>({chapterId:ch.id, chapterName:ch.name, videoIndex:o.idx, status:o.v.status, familiar:ch.familiar}));
+    return {target, list};
+  }
+  const target = subjectDailyTarget(sid);
+  const list = pendingVideosOrdered(sid).slice(0, Math.max(target,0));
+  return {target, list};
+}
 
-      function getSleepRampTarget(dateStr) {
-        const anchor = getSleepRampAnchor();
-        const offset = Math.max(0, daysBetween(anchor, dateStr));
-        let chosen = SLEEP_RAMP_STEPS[0];
-        for (const step of SLEEP_RAMP_STEPS) { if (offset >= step.day) chosen = step; }
-        return chosen;
-      }
-      const STORAGE_KEY = 'passbook_state_v1';
+// group a list of {chapterName, videoIndex} into readable ranges per chapter, in list order
+function groupRanges(list){
+  const groups = [];
+  list.forEach(item=>{
+    const last = groups[groups.length-1];
+    if(last && last.chapterName===item.chapterName && item.videoIndex === last.end+1){
+      last.end = item.videoIndex;
+    } else {
+      groups.push({chapterName:item.chapterName, start:item.videoIndex, end:item.videoIndex});
+    }
+  });
+  return groups.map(g=> g.start===g.end
+    ? `${g.chapterName} #${g.start+1}`
+    : `${g.chapterName} #${g.start+1}\u2013#${g.end+1}`
+  ).join(', ');
+}
 
-      function subjectTotal(id) { return SUBJECTS[id].chapters.reduce((a, c) => a + c.videos, 0); }
-      function todayStr() {
-        const d = new Date();
-        if (d.getHours() < 2) {
-          d.setDate(d.getDate() - 1);
-        }
-        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-      }
-      function addDays(dateStr, n) {
-        const d = new Date(dateStr + 'T00:00:00');
-        d.setDate(d.getDate() + n);
-        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-      }
-      function daysBetween(a, b) {
-        return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
-      }
-      function fmtDate(dateStr) {
-        const d = new Date(dateStr + 'T00:00:00');
-        return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-      }
+function highestPriorityPendingItem(){
+  const order = rotatedSubjectOrder();
+  for(const sid of order){
+    const list = pendingVideosOrdered(sid);
+    if(list.length){
+      return `${SUBJECT_DEFS[sid].short} \u2014 ${list[0].chapterName} #${list[0].videoIndex+1}`;
+    }
+  }
+  return null;
+}
 
-      const DEFAULT_STATE = {
-        progress: { bm: 0, ma: 0, st: 0 },
-        matrixBoostAnchor: null,
-        sleepRampAnchor: null,
-        logs: {},
-        revisionSchedule: []
-      };
-
-      let state = null;
-
-      async function loadState() {
-        let loaded = false;
-        for (let attempt = 0; attempt < 2 && !loaded; attempt++) {
-          try {
-            const res = await window.storage.get(STORAGE_KEY, false);
-            if (res && res.value) {
-              state = JSON.parse(res.value);
-              loaded = true;
-            } else {
-              state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-              loaded = true;
-              await persist();
-            }
-          } catch (e) {
-            console.warn('storage.get failed, attempt', attempt + 1, e);
-            if (attempt === 1) {
-              state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-            } else {
-              await new Promise(r => setTimeout(r, 400));
-            }
-          }
-        }
-        render();
-      }
-
-      async function persist() {
-        try {
-          await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
-          const note = document.getElementById('saveNote');
-          if (note) { note.textContent = 'saved'; setTimeout(() => { if (note) note.textContent = ''; }, 1500); }
-        } catch (e) {
-          console.error('save failed', e);
-          const note = document.getElementById('saveNote');
-          if (note) { note.textContent = 'save failed — retry'; }
-        }
-      }
-
-      function getChapterProgress(subjId, completedOverride) {
-        const subj = SUBJECTS[subjId];
-        let completed = completedOverride !== undefined ? completedOverride : (state.progress[subjId] || 0);
-        let remaining = completed;
-        return subj.chapters.map(ch => {
-          const done = Math.max(0, Math.min(ch.videos, remaining));
-          remaining -= done;
-          return { name: ch.name, total: ch.videos, done, isDone: done === ch.videos, isActive: done > 0 && done < ch.videos };
-        });
-      }
-
-      function nextVideoInfo(subjId) {
-        const total = subjectTotal(subjId);
-        const completed = state.progress[subjId] || 0;
-        if (completed >= total) return null;
-        const chapters = getChapterProgress(subjId);
-        let cum = 0;
-        for (const ch of chapters) {
-          if (completed < cum + ch.total) {
-            const videoNum = completed - cum + 1;
-            return { chapterName: ch.name, videoNum, chapterTotal: ch.total };
-          }
-          cum += ch.total;
-        }
-        return null;
-      }
-
-      function getRotatedOrder(dateStr) {
-        const offset = ((daysBetween(START_DATE, dateStr) % 3) + 3) % 3;
-        return SUBJECT_ORDER.slice(offset).concat(SUBJECT_ORDER.slice(0, offset));
-      }
-
-      function remainingVideosTotal(progress) {
-        return SUBJECT_ORDER.reduce((a, id) => a + (subjectTotal(id) - (progress[id] || 0)), 0);
-      }
-
-      function computeTodayTargets(dateStr) {
-        const targets = { bm: 0, ma: 0, st: 0 };
-        const totals = { bm: subjectTotal('bm'), ma: subjectTotal('ma'), st: subjectTotal('st') };
-        const remainingDays = Math.max(1, daysBetween(dateStr, END_DATE) + 1);
-        const remainingTotal = remainingVideosTotal(state.progress);
-        if (remainingTotal <= 0) return targets;
-        const dailyTotal = Math.max(1, Math.ceil(remainingTotal / remainingDays));
-        let allocated = 0;
-
-        if (getMatrixBoostDates().includes(dateStr)) {
-          const bmChapters = getChapterProgress('bm', state.progress.bm);
-          const matrix = bmChapters.find(c => c.name === 'Matrix');
-          if (matrix && !matrix.isDone) {
-            const daysLeftInWindow = getMatrixBoostDates().filter(d => d >= dateStr).length;
-            const matrixLeft = matrix.total - matrix.done;
-            const boost = Math.min(matrixLeft, Math.max(1, Math.ceil(matrixLeft / daysLeftInWindow)));
-            targets.bm += boost;
-            allocated += boost;
-          }
-        }
-
-        let guard = 0;
-        const order1 = getRotatedOrder(dateStr);
-        while (allocated < dailyTotal && guard < 200) {
-          guard++;
-          let any = false;
-          for (const id of order1) {
-            if (allocated >= dailyTotal) break;
-            const completed = (state.progress[id] || 0) + targets[id];
-            if (completed < totals[id]) {
-              targets[id]++;
-              allocated++;
-              any = true;
-            }
-          }
-          if (!any) break;
-        }
-        return targets;
-      }
-
-      function buildForwardPlan() {
-        const sim = { ...state.progress };
-        const totals = { bm: subjectTotal('bm'), ma: subjectTotal('ma'), st: subjectTotal('st') };
-        const days = [];
-        let date = todayStr();
-        let guardDays = 0;
-        while (date <= END_DATE && guardDays < 400) {
-          guardDays++;
-          const remainingDays = Math.max(1, daysBetween(date, END_DATE) + 1);
-          const remainingTotal = SUBJECT_ORDER.reduce((a, id) => a + (totals[id] - sim[id]), 0);
-          const before = { ...sim };
-          if (remainingTotal <= 0) {
-            days.push({ date, before, after: { ...sim } });
-            date = addDays(date, 1);
-            continue;
-          }
-          const dailyTotal = Math.max(1, Math.ceil(remainingTotal / remainingDays));
-          let allocated = 0;
-          if (getMatrixBoostDates().includes(date)) {
-            const bmChapters = getChapterProgress('bm', sim.bm);
-            const matrix = bmChapters.find(c => c.name === 'Matrix');
-            if (matrix && !matrix.isDone) {
-              const daysLeftInWindow = getMatrixBoostDates().filter(d => d >= date).length;
-              const matrixLeft = matrix.total - matrix.done;
-              const boost = Math.min(matrixLeft, Math.max(1, Math.ceil(matrixLeft / daysLeftInWindow)));
-              sim.bm = Math.min(totals.bm, sim.bm + boost);
-              allocated += boost;
-            }
-          }
-          let guard = 0;
-          const order2 = getRotatedOrder(date);
-          while (allocated < dailyTotal && guard < 200) {
-            guard++;
-            let any = false;
-            for (const id of order2) {
-              if (allocated >= dailyTotal) break;
-              if (sim[id] < totals[id]) {
-                sim[id]++;
-                allocated++;
-                any = true;
-              }
-            }
-            if (!any) break;
-          }
-          days.push({ date, before, after: { ...sim } });
-          date = addDays(date, 1);
-        }
-        return days;
-      }
-
-      function groupIntoWeeks(days) {
-        const weeks = [];
-        for (let i = 0; i < days.length; i += 7) {
-          weeks.push(days.slice(i, i + 7));
-        }
-        return weeks;
-      }
-
-      function renderWeeklyPlan() {
-        const planBody = document.getElementById('planBody');
-        planBody.innerHTML = '';
-        const groups = groupIntoWeeks(buildForwardPlan());
-        groups.forEach((chunk, idx) => {
-          const row = document.createElement('div');
-          row.className = 'week-row';
-          const startProg = chunk[0].before;
-          const endProg = chunk[chunk.length - 1].after;
-          const subjLines = SUBJECT_ORDER.map(id => {
-            const gained = endProg[id] - startProg[id];
-            if (gained <= 0) return `<div class="task-time">${SUBJECTS[id].name}: no videos this stretch (already finished)</div>`;
-            const chaptersBefore = getChapterProgress(id, startProg[id]);
-            const chaptersAfter = getChapterProgress(id, endProg[id]);
-            const cleared = chaptersAfter.filter((c, i) => c.isDone && !chaptersBefore[i].isDone).map(c => c.name);
-            const active = chaptersAfter.find(c => c.isActive);
-            let desc = '';
-            if (cleared.length) { desc += 'cleared: ' + cleared.join(', '); }
-            if (active) { desc += (desc ? ' · ' : '') + 'in progress: ' + active.name + ' (' + active.done + '/' + active.total + ')'; }
-            if (!desc) desc = 'in progress';
-            return `<div class="task-time"><b>${SUBJECTS[id].name}</b> +${gained} videos — ${desc}</div>`;
-          }).join('');
-          row.innerHTML = `
-        <div class="week-tag">WK ${idx + 1}</div>
-        <div class="week-body">
-          <div class="week-range">${fmtDate(chunk[0].date)} – ${fmtDate(chunk[chunk.length - 1].date)}</div>
-          ${subjLines}
-        </div>`;
-          planBody.appendChild(row);
-        });
-      }
-
-      function labelForIndex(subjId, idx) {
-        const chapters = SUBJECTS[subjId].chapters;
-        let cum = 0;
-        for (const ch of chapters) {
-          if (idx <= cum + ch.videos) {
-            return { chapter: ch.name, videoNum: idx - cum };
-          }
-          cum += ch.videos;
-        }
-        return null;
-      }
-
-      function rangeLabelForDay(subjId, beforeCount, afterCount) {
-        const labels = [];
-        let current = null;
-        for (let idx = beforeCount + 1; idx <= afterCount; idx++) {
-          const info = labelForIndex(subjId, idx);
-          if (!info) continue;
-          if (current && current.chapter === info.chapter && current.to === info.videoNum - 1) {
-            current.to = info.videoNum;
-          } else {
-            if (current) labels.push(current);
-            current = { chapter: info.chapter, from: info.videoNum, to: info.videoNum };
-          }
-        }
-        if (current) labels.push(current);
-        return labels.map(l => l.from === l.to ? `${l.chapter} v${l.from}` : `${l.chapter} v${l.from}-${l.to}`).join(', ');
-      }
-
-      function renderDailyPlan() {
-        const body = document.getElementById('dailyPlanBody');
-        body.innerHTML = '';
-        const groups = groupIntoWeeks(buildForwardPlan());
-        const t = todayStr();
-        groups.forEach((chunk, idx) => {
-          const details = document.createElement('details');
-          details.className = 'week-accordion';
-          if (idx === 0) details.open = true;
-          const weekTotal = chunk.reduce((a, d) => a + SUBJECT_ORDER.reduce((s, id) => s + (d.after[id] - d.before[id]), 0), 0);
-          const summary = document.createElement('summary');
-          summary.innerHTML = `<span>Week ${idx + 1} · ${fmtDate(chunk[0].date)} – ${fmtDate(chunk[chunk.length - 1].date)}</span><span>${weekTotal} videos</span>`;
-          details.appendChild(summary);
-          chunk.forEach(d => {
-            const row = document.createElement('div');
-            row.className = 'day-row';
-            const parts = SUBJECT_ORDER.map(id => {
-              const gained = d.after[id] - d.before[id];
-              if (gained <= 0) return null;
-              return `<b>${id.toUpperCase()}</b> ${rangeLabelForDay(id, d.before[id], d.after[id])}`;
-            }).filter(Boolean);
-            const isToday = d.date === t;
-            row.innerHTML = `
-          <div class="day-date">${fmtDate(d.date)}${isToday ? ' •today' : ''}</div>
-          <div class="day-tasks">${parts.length ? parts.join(' &nbsp;·&nbsp; ') : '<span class="none">nothing scheduled (all caught up)</span>'}</div>`;
-            if (isToday) row.style.background = 'rgba(160,124,46,0.10)';
-            details.appendChild(row);
-          });
-          body.appendChild(details);
-        });
-      }
-
-      function markVideoDone(subjId) {
-        const total = subjectTotal(subjId);
-        const completed = state.progress[subjId] || 0;
-        if (completed >= total) return;
-
-        const chaptersBefore = getChapterProgress(subjId);
-        state.progress[subjId] = completed + 1;
-        const chaptersAfter = getChapterProgress(subjId);
-
-        chaptersAfter.forEach((ch, i) => {
-          if (ch.isDone && !chaptersBefore[i].isDone) {
-            const dueDate = addDays(todayStr(), REVISION_GAP_DAYS);
-            state.revisionSchedule.push({
-              id: subjId + '_' + i + '_' + Date.now(),
-              subject: subjId,
-              chapter: ch.name,
-              dueDate,
-              done: false
-            });
-          }
-        });
-
-        const t = todayStr();
-        if (!state.logs[t]) state.logs[t] = { wake: '', videos: { bm: 0, ma: 0, st: 0 }, notes: '', revisionDone: [] };
-        state.logs[t].videos[subjId] = (state.logs[t].videos[subjId] || 0) + 1;
-
-        persist();
-        render();
-      }
-
-      function undoVideo(subjId) {
-        const completed = state.progress[subjId] || 0;
-        if (completed <= 0) return;
-        state.progress[subjId] = completed - 1;
-        const t = todayStr();
-        if (state.logs[t] && state.logs[t].videos[subjId] > 0) {
-          state.logs[t].videos[subjId] -= 1;
-        }
-        persist();
-        render();
-      }
-
-      function markRevisionDone(revId) {
-        const item = state.revisionSchedule.find(r => r.id === revId);
-        if (!item) return;
-        item.done = true;
-        item.doneDate = todayStr();
-        const t = todayStr();
-        if (!state.logs[t]) state.logs[t] = { wake: '', videos: { bm: 0, ma: 0, st: 0 }, notes: '', revisionDone: [] };
-        state.logs[t].revisionDone.push(item.subject + ': ' + item.chapter);
-        persist();
-        render();
-      }
-
-      function computeStreak() {
-        let streak = 0;
-        let d = todayStr();
-        while (true) {
-          const log = state.logs[d];
-          const total = log ? Object.values(log.videos || {}).reduce((a, b) => a + b, 0) : 0;
-          if (total > 0) {
-            streak++;
-            d = addDays(d, -1);
-          } else {
-            if (d === todayStr()) { d = addDays(d, -1); continue; }
-            break;
-          }
-        }
-        return streak;
-      }
-
-      function saveEntry() {
-        const t = todayStr();
-        if (!state.logs[t]) state.logs[t] = { wake: '', videos: { bm: 0, ma: 0, st: 0 }, notes: '', revisionDone: [] };
-        state.logs[t].wake = document.getElementById('wakeInput').value;
-        state.logs[t].notes = document.getElementById('notesInput').value;
-        persist();
-        render();
-      }
-
-      function render() {
-        const t = todayStr();
-        document.getElementById('todayDate').textContent = fmtDate(t) + '  ·  ' + t;
-        document.getElementById('streakN').textContent = computeStreak();
-
-        // Today entry
-        const targets = computeTodayTargets(t);
-        const log = state.logs[t] || { wake: '', videos: { bm: 0, ma: 0, st: 0 }, notes: '' };
-        const taskList = document.getElementById('taskList');
-        taskList.innerHTML = '';
-        let anyTask = false;
-        SUBJECT_ORDER.forEach(id => {
-          const target = targets[id];
-          const doneToday = (log.videos && log.videos[id]) || 0;
-          const info = nextVideoInfo(id);
-          if (target <= 0) return;
-          anyTask = true;
-          const remainingToday = Math.max(0, target - doneToday);
-          const row = document.createElement('div');
-          row.className = 'task-row';
-          if (remainingToday <= 0 || !info) {
-            row.innerHTML = `
-          <div class="task-left">
-            <div class="task-subject">${SUBJECTS[id].name}</div>
-            <div class="task-desc">Today's target complete (${doneToday}/${target} video${target > 1 ? 's' : ''}).</div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-ghost" data-undo="${id}">undo</button>
-          </div>`;
-          } else {
-            const completedNow = state.progress[id] || 0;
-            const rangeLabel = rangeLabelForDay(id, completedNow, completedNow + remainingToday);
-            row.innerHTML = `
-          <div class="task-left">
-            <div class="task-subject">${SUBJECTS[id].name}</div>
-            <div class="task-desc">Watch + practice <b>${rangeLabel}</b></div>
-            <div class="task-time">Target today: ${target} video${target > 1 ? 's' : ''} · done so far: ${doneToday}</div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" data-mark="${id}">Mark done</button>
-          </div>`;
-          }
-          taskList.appendChild(row);
-        });
-        if (!anyTask) {
-          const div = document.createElement('div');
-          div.className = 'all-done';
-          div.textContent = 'All subjects finished. Time to plan Financial Management.';
-          taskList.appendChild(div);
-        }
-        document.getElementById('wakeInput').value = log.wake || '';
-        document.getElementById('notesInput').value = log.notes || '';
-        const rampTarget = getSleepRampTarget(t);
-        document.getElementById('sleepRampHint').textContent =
-          `Ramp target for today — sleep by ${rampTarget.bed}, wake by ${rampTarget.wake} (moves closer to 12am/6:40am over ~2 weeks, then holds)`;
-
-        taskList.querySelectorAll('[data-mark]').forEach(btn => {
-          btn.addEventListener('click', () => markVideoDone(btn.getAttribute('data-mark')));
-        });
-        taskList.querySelectorAll('[data-undo]').forEach(btn => {
-          btn.addEventListener('click', () => undoVideo(btn.getAttribute('data-undo')));
-        });
-
-        // Ledger
-        const ledgerBody = document.getElementById('ledgerBody');
-        ledgerBody.innerHTML = '';
-        SUBJECT_ORDER.forEach(id => {
-          const subj = SUBJECTS[id];
-          const total = subjectTotal(id);
-          const completed = state.progress[id] || 0;
-          const pct = Math.round((completed / total) * 100);
-          const chapters = getChapterProgress(id);
-          const block = document.createElement('div');
-          block.className = 'subj-block';
-          block.innerHTML = `
-        <div class="subj-head">
-          <span class="subj-name">${subj.name} <span class="subj-exam">— ${subj.exam}</span></span>
-          <span class="subj-balance">${completed}/${total} · bal. ${total - completed}</span>
-        </div>
-        <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
-        <div class="chapters">
-          ${chapters.map(ch => `<span class="chip ${ch.isDone ? 'done' : (ch.isActive ? 'active' : '')}">${ch.name} ${ch.done}/${ch.total}</span>`).join('')}
-        </div>`;
-          ledgerBody.appendChild(block);
-        });
-
-        // Roadmap
-        const roadmapBody = document.getElementById('roadmapBody');
-        roadmapBody.innerHTML = '';
-        const remainingTotalAll = remainingVideosTotal(state.progress);
-        const daysLeftAll = Math.max(1, daysBetween(t, END_DATE) + 1);
-        const paceNeeded = (remainingTotalAll / daysLeftAll).toFixed(1);
-        const summaryDiv = document.createElement('div');
-        summaryDiv.className = 'week-range';
-        summaryDiv.style.marginBottom = '10px';
-        summaryDiv.innerHTML = `<b>${remainingTotalAll}</b> videos remaining across all 3 subjects &nbsp;·&nbsp; <b>${daysLeftAll}</b> days until Aug 31 &nbsp;·&nbsp; needed pace: <b>${paceNeeded}/day</b>`;
-        roadmapBody.appendChild(summaryDiv);
-
-        const roadmapGroups = groupIntoWeeks(buildForwardPlan());
-        let cumProgress = SUBJECT_ORDER.reduce((a, id) => a + (state.progress[id] || 0), 0);
-        roadmapGroups.forEach((chunk, idx) => {
-          const gained = chunk.reduce((a, d) => a + SUBJECT_ORDER.reduce((s, id) => s + (d.after[id] - d.before[id]), 0), 0);
-          cumProgress += gained;
-          const row = document.createElement('div');
-          row.className = 'week-row';
-          row.innerHTML = `
-        <div class="week-tag">WK ${idx + 1}</div>
-        <div class="week-body">
-          <div class="week-range">${fmtDate(chunk[0].date)} – ${fmtDate(chunk[chunk.length - 1].date)} · target ${gained} videos (cum. ${cumProgress})</div>
-        </div>
-        <div class="week-status ${idx === 0 ? 'st-current' : 'st-pending'}">${idx === 0 ? 'this week' : 'upcoming'}</div>`;
-          roadmapBody.appendChild(row);
-        });
-
-        // Planned breakdown
-        renderWeeklyPlan();
-
-        // Day by day
-        renderDailyPlan();
-
-        // Revision
-        const revisionBody = document.getElementById('revisionBody');
-        revisionBody.innerHTML = '';
-        const dueItems = state.revisionSchedule.filter(r => !r.done && r.dueDate <= t);
-        const upcomingItems = state.revisionSchedule.filter(r => !r.done && r.dueDate > t).sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, 3);
-        if (dueItems.length === 0 && upcomingItems.length === 0) {
-          revisionBody.innerHTML = '<div class="empty-note">No revision due yet — nothing scheduled until you finish a chapter.</div>';
-        } else {
-          dueItems.forEach(item => {
-            const row = document.createElement('div');
-            row.className = 'rev-item';
-            row.innerHTML = `
-          <div>
-            <div class="rev-name">${SUBJECTS[item.subject].name} — ${item.chapter}</div>
-            <div class="rev-due">due ${fmtDate(item.dueDate)} · redo the practice problems, don't rewatch</div>
-          </div>
-          <button class="btn btn-done" data-rev="${item.id}">Reviewed</button>`;
-            revisionBody.appendChild(row);
-          });
-          upcomingItems.forEach(item => {
-            const row = document.createElement('div');
-            row.className = 'rev-item';
-            row.innerHTML = `
-          <div>
-            <div class="rev-name" style="color:var(--ink-soft)">${SUBJECTS[item.subject].name} — ${item.chapter}</div>
-            <div class="rev-due" style="color:var(--ink-soft)">upcoming ${fmtDate(item.dueDate)}</div>
-          </div>`;
-            revisionBody.appendChild(row);
-          });
-        }
-        revisionBody.querySelectorAll('[data-rev]').forEach(btn => {
-          btn.addEventListener('click', () => markRevisionDone(btn.getAttribute('data-rev')));
-        });
-
-        // History
-        const historyBody = document.getElementById('historyBody');
-        historyBody.innerHTML = '';
-        const dates = Object.keys(state.logs).sort().reverse();
-        if (dates.length === 0) {
-          historyBody.innerHTML = '<div class="empty-note">No entries yet.</div>';
-        } else {
-          dates.forEach(d => {
-            const l = state.logs[d];
-            const videoStr = SUBJECT_ORDER.map(id => `${id.toUpperCase()} ${l.videos[id] || 0}`).join(' · ');
-            const item = document.createElement('div');
-            item.className = 'hist-item';
-            item.innerHTML = `
-          <div class="hist-date">${fmtDate(d)}</div>
-          <div class="hist-meta">wake: ${l.wake || '—'} · videos: ${videoStr}${l.revisionDone && l.revisionDone.length ? ' · revised: ' + l.revisionDone.join(', ') : ''}</div>
-          ${l.notes ? `<div class="hist-notes">${l.notes.replace(/</g, '&lt;')}</div>` : ''}`;
-            historyBody.appendChild(item);
-          });
-        }
-      }
-
-      document.getElementById('saveEntryBtn').addEventListener('click', saveEntry);
-      document.getElementById('resetBtn').addEventListener('click', async () => {
-        if (!confirm('This clears ALL progress, history, and streaks on this device. This cannot be undone. Continue?')) return;
-        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-        await persist();
-        render();
+function activeDateSet(){
+  const set = new Set();
+  SUBJECT_ORDER.forEach(sid=>{
+    state.subjects[sid].chapters.forEach(ch=>{
+      ch.videos.forEach(v=>{
+        if(v.watchedOn) set.add(v.watchedOn);
+        if(v.practicedOn) set.add(v.practicedOn);
       });
+    });
+  });
+  return set;
+}
+function currentStreak(){
+  const active = activeDateSet();
+  const today = todayLogical();
+  let streak = 0;
+  let cursor = today;
+  if(active.has(today)){ streak++; cursor = prevDay(today); }
+  else { cursor = prevDay(today); }
+  while(active.has(cursor)){
+    streak++;
+    cursor = prevDay(cursor);
+  }
+  return streak;
+}
 
-      loadState();
-    })();
-  </script>
+function recentlyCompletedChapters(days=7){
+  const today = todayLogical();
+  const out = [];
+  SUBJECT_ORDER.forEach(sid=>{
+    state.subjects[sid].chapters.forEach(ch=>{
+      if(ch.completedOn && daysBetween(ch.completedOn, today) <= days && daysBetween(ch.completedOn, today) >= 0){
+        out.push({subject:SUBJECT_DEFS[sid].short, chapter:ch.name, on:ch.completedOn});
+      }
+    });
+  });
+  return out.sort((a,b)=> a.on < b.on ? 1 : -1);
+}
+
+function checkChapterCompletion(sid, ch){
+  const allPracticed = ch.videos.every(v=>v.status==='practiced');
+  if(allPracticed && !ch.completedOn){
+    const today = todayLogical();
+    ch.completedOn = today;
+    const intervals = intervalsFor(sid);
+    state.revisions.push({
+      subjectId:sid, chapterId:ch.id, chapterName:ch.name, subjectName:SUBJECT_DEFS[sid].short,
+      dueDate: addDays(today,intervals[0]), done:false, doneOn:null, cycle:1, totalCycles:intervals.length
+    });
+    showToast(`${ch.name} complete \u2014 revision round 1 in ${intervals[0]} days`);
+  }
+}
+
+/* ============ FORECAST: WHICH CHAPTER FINISHES WHEN, AT CURRENT PACE ============ */
+function chapterForecast(){
+  const today = todayLogical();
+  const out = [];
+  SUBJECT_ORDER.forEach(sid=>{
+    const chapters = [...state.subjects[sid].chapters].sort((a,b)=>(b.familiar?1:0)-(a.familiar?1:0));
+
+    if(sid==='businessMath'){
+      // Fixed per-chapter day-budget plan. The first chapter with pending work is "active" and
+      // uses its real elapsed window; every chapter after it starts the day the one before it
+      // is projected to finish, so dates stack in order instead of all clustering near today.
+      let cursor = null; // date the next not-yet-started chapter can begin
+      chapters.forEach(ch=>{
+        const chRemaining = ch.videos.filter(v=>v.status!=='practiced').length;
+        if(chRemaining===0){
+          out.push({sid, chapterName:ch.name, status:'done', date:ch.completedOn, remaining:0});
+          return;
+        }
+        let finishDate;
+        if(cursor===null){
+          // active chapter: pace-aware using its real window elapsed so far
+          const chTarget = bmChapterTarget(ch);
+          const daysNeeded = chTarget>0 ? Math.ceil(chRemaining/chTarget) : chRemaining;
+          finishDate = addDays(today, daysNeeded-1);
+        } else {
+          // not started yet: begins the day after the previous chapter is projected to finish
+          const totalDays = BM_CHAPTER_DAYS[ch.id] || 1;
+          const target = Math.max(1, Math.ceil(chRemaining/totalDays));
+          const daysNeeded = Math.ceil(chRemaining/target);
+          finishDate = addDays(cursor, daysNeeded-1);
+        }
+        out.push({
+          sid, chapterName:ch.name,
+          status: finishDate>DEADLINE ? 'behind' : 'onTrack',
+          date:finishDate, remaining:chRemaining
+        });
+        cursor = addDays(finishDate,1);
+      });
+      return;
+    }
+
+    const target = subjectDailyTarget(sid); // videos/day required at current pace
+    let cumulative = 0;
+    chapters.forEach(ch=>{
+      const chRemaining = ch.videos.filter(v=>v.status!=='practiced').length;
+      if(chRemaining===0){
+        out.push({sid, chapterName:ch.name, status:'done', date:ch.completedOn, remaining:0});
+      } else {
+        cumulative += chRemaining;
+        const activeTarget = target>0 ? target : Math.max(1, Math.ceil(subjectRemainingUnits(sid)/daysLeftFromToday()));
+        const days = Math.ceil(cumulative/activeTarget);
+        const projDate = addDays(today, days);
+        out.push({
+          sid, chapterName:ch.name,
+          status: projDate>DEADLINE ? 'behind' : 'onTrack',
+          date:projDate, remaining:chRemaining
+        });
+      }
+    });
+  });
+  return out;
+}
+
+function renderForecastRows(){
+  const forecast = chapterForecast();
+  return SUBJECT_ORDER.map(sid=>{
+    const rows = forecast.filter(f=>f.sid===sid).map(f=>{
+      if(f.status==='done'){
+        return `<tr><td>${f.chapterName}</td><td>\u2014</td><td style="color:var(--green);">done ${fmtDateHuman(f.date)}</td></tr>`;
+      }
+      const flag = f.status==='behind' ? `<span class="overdue">past Aug 31</span>` : fmtDateHuman(f.date);
+      return `<tr><td>${f.chapterName}</td><td>${f.remaining} left</td><td>${flag}</td></tr>`;
+    }).join('');
+    return `<tr><td colspan="3" style="border-bottom:1px solid var(--ink);padding-top:10px;font-weight:700;font-family:'Fraunces',serif;font-size:12px;">${SUBJECT_DEFS[sid].name}</td></tr>${rows}`;
+  }).join('');
+}
+
+/* ============ WEEK-BY-WEEK PLAN ============ */
+function weekPlan(){
+  const today = todayLogical();
+  const weeks = [];
+  let cursor = today;
+  let guard = 0;
+  while(cursor <= DEADLINE && guard < 20){
+    const gapToDeadline = daysBetween(cursor, DEADLINE);
+    const weekEnd = gapToDeadline >= 6 ? addDays(cursor,6) : DEADLINE;
+    weeks.push({start:cursor, end:weekEnd, items:[]});
+    if(weekEnd === DEADLINE) break;
+    cursor = addDays(weekEnd,1);
+    guard++;
+  }
+  const forecast = chapterForecast().filter(f=>f.status!=='done');
+  forecast.forEach(f=>{
+    let w = weeks.find(w=> f.date>=w.start && f.date<=w.end);
+    if(!w) w = weeks[weeks.length-1];
+    if(w) w.items.push(`${SUBJECT_DEFS[f.sid].short}: ${f.chapterName}${f.status==='behind'?' (behind)':''}`);
+  });
+  return weeks;
+}
+
+function renderWeekPlanRows(){
+  const weeks = weekPlan();
+  if(weeks.length===0) return `<div class="empty">Everything is already practiced.</div>`;
+  return weeks.map((w,i)=>{
+    const label = `Week ${i+1}: ${fmtDateHuman(w.start)} \u2013 ${fmtDateHuman(w.end)}`;
+    const body = w.items.length ? w.items.join(', ') : 'steady progress, no chapter finish projected this week';
+    return `<div class="rev-item"><span><b>${label}</b><br><span style="color:var(--ink-soft);">${body}</span></span></div>`;
+  }).join('');
+}
+
+/* ============ COPY-PASTE BRIEFING FOR CLAUDE ============ */
+function generateBriefingText(){
+  const today = todayLogical();
+  const daysLeft = daysLeftFromToday();
+  const streak = currentStreak();
+  const ramp = rampInfo();
+  const order = rotatedSubjectOrder();
+
+  let targetLines = order.map(sid=>{
+    const {target, list} = getTodaysTaskList(sid);
+    const range = list.length ? groupRanges(list) : 'none due today';
+    return `- ${SUBJECT_DEFS[sid].name}: ${target} video(s) \u2014 ${range}`;
+  }).join('\n');
+
+  let progressLines = SUBJECT_ORDER.map(sid=>{
+    const total = subjectTotalVideos(sid);
+    const practiced = subjectPracticedCount(sid);
+    return `- ${SUBJECT_DEFS[sid].name}: ${practiced}/${total} practiced, ${total-practiced} left`;
+  }).join('\n');
+
+  const forecast = chapterForecast();
+  let forecastLines = forecast.map(f=>{
+    if(f.status==='done') return `- ${SUBJECT_DEFS[f.sid].short}: ${f.chapterName} \u2014 done`;
+    return `- ${SUBJECT_DEFS[f.sid].short}: ${f.chapterName} \u2014 ${f.remaining} left, projected ${f.status==='behind'?'PAST Aug 31 deadline':fmtDateHuman(f.date)}`;
+  }).join('\n');
+
+  const weeks = weekPlan();
+  let weekLines = weeks.map((w,i)=> `Week ${i+1} (${fmtDateHuman(w.start)}\u2013${fmtDateHuman(w.end)}): ${w.items.length?w.items.join(', '):'no chapter finish projected'}`).join('\n');
+
+  const dueRevisions = state.revisions.filter(r=>!r.done && r.dueDate<=today);
+  let revLines = dueRevisions.length ? dueRevisions.map(r=>`- ${r.subjectName}: ${r.chapterName} (due ${fmtDateHuman(r.dueDate)})`).join('\n') : '- none due';
+
+  const planItem = highestPriorityPendingItem();
+
+  return `STUDY PASSBOOK \u2014 DAILY BRIEFING
+Logical date: ${today} (ledger day resets 3:00 AM, not midnight)
+Streak: ${streak} day(s) \u00b7 Days left until Aug 31 deadline: ${daysLeft}
+
+TODAY'S TARGET
+${targetLines}
+Non-negotiable if the day mostly slips: ${planItem || 'nothing pending'}
+
+PROGRESS SNAPSHOT
+${progressLines}
+
+CHAPTER FINISH FORECAST (at current required pace)
+${forecastLines}
+
+WEEK-BY-WEEK PLAN
+${weekLines}
+
+REVISIONS DUE TODAY
+${revLines}
+
+SLEEP/WAKE RAMP TODAY
+Wake by ${ramp.wake}, sleep by ${ramp.sleep}
+
+INSTRUCTIONS FOR CLAUDE (this is a recurring daily check-in \u2014 follow every day I paste this in):
+1. Give me today's exact study blocks: what time to study, how long, and which specific chapter/video range, using my reliable windows (right after waking if I'm actually up before 9am, and evening from 6pm onward). Avoid suggesting single blocks longer than ~40 minutes.
+2. If I tell you I missed morning, evening, or the whole day, immediately give me a same-day Plan B that still protects the non-negotiable task above, instead of letting the day collapse.
+3. Keep me strictly on pace to finish all videos by Aug 31, 2026, recalculating from what's actually left, not from an old fixed plan.
+4. Ask me to confirm what I actually watched vs. practiced \u2014 don't assume a video is done just because I mention it.
+5. If I'm behind on Correlation & Regression (Statistics, no bought-course source), check in on whether YouTube is working or whether it's time to buy Oli sir's course.`;
+}
+
+/* ============ SLEEP / WAKE RAMP ============ */
+function rampInfo(){
+  const today = todayLogical();
+  const start = state.startDate || today;
+  const daysSince = Math.max(0, daysBetween(start, today));
+  const step = Math.floor(daysSince/2);
+
+  const wakeStart = 9*60+40, wakeTarget = 6*60+40;
+  const sleepStartPseudo = 26*60, sleepTargetPseudo = 24*60; // 2:00am -> 12:00am, on a 24h+ pseudo scale
+
+  const wakeToday = Math.max(wakeTarget, wakeStart - step*10);
+  const sleepTodayPseudo = Math.max(sleepTargetPseudo, sleepStartPseudo - step*10);
+
+  return {
+    wake: toClock12(wakeToday),
+    sleep: toClock12(sleepTodayPseudo % (24*60)),
+    atWakeGoal: wakeToday<=wakeTarget,
+    atSleepGoal: sleepTodayPseudo<=sleepTargetPseudo,
+  };
+}
+
+/* ============ ACTIONS ============ */
+function toggleWatched(sid, chId, vIdx){
+  const ch = state.subjects[sid].chapters.find(c=>c.id===chId);
+  const v = ch.videos[vIdx];
+  if(v.status==='practiced') return; // must un-practice first
+  const today = todayLogical();
+  if(v.status==='pending'){ v.status='watched'; v.watchedOn = today; }
+  else if(v.status==='watched'){ v.status='pending'; }
+  saveState();
+  render();
+}
+function togglePracticed(sid, chId, vIdx){
+  const ch = state.subjects[sid].chapters.find(c=>c.id===chId);
+  const v = ch.videos[vIdx];
+  const today = todayLogical();
+  if(v.status==='practiced'){
+    v.status='watched';
+    if(!v.watchedOn) v.watchedOn = today;
+  } else {
+    if(!v.watchedOn) v.watchedOn = today;
+    v.status='practiced';
+    v.practicedOn = today;
+    checkChapterCompletion(sid, ch);
+  }
+  saveState();
+  render();
+}
+function markRevisionDone(idx){
+  const r = state.revisions[idx];
+  r.done = true;
+  r.doneOn = todayLogical();
+  const cycle = r.cycle || 1;
+  const intervals = intervalsFor(r.subjectId);
+  if(cycle < intervals.length){
+    const nextCycle = cycle+1;
+    state.revisions.push({
+      subjectId:r.subjectId, chapterId:r.chapterId, chapterName:r.chapterName, subjectName:r.subjectName,
+      dueDate: addDays(todayLogical(), intervals[cycle]), done:false, doneOn:null,
+      cycle:nextCycle, totalCycles:intervals.length
+    });
+    showToast(`Next revision round (${nextCycle}/${intervals.length}) scheduled`);
+  }
+  saveState();
+  render();
+}
+function doReset(){
+  localStorage.removeItem(STORAGE_KEY);
+  state = freshState();
+  render();
+}
+
+/* ============ RENDER: SETUP SCREEN ============ */
+function renderSetup(){
+  const app = document.getElementById('app');
+  let subjectsHtml = '';
+  SUBJECT_ORDER.forEach(sid=>{
+    const def = SUBJECT_DEFS[sid];
+    let rows = '';
+    def.chapters.forEach(ch=>{
+      rows += `
+        <div class="setup-ch">
+          <div>${ch.name} <span style="color:var(--ink-soft);font-size:10.5px;">(${ch.total} videos${ch.external?' \u2014 est., no course source yet':''})</span></div>
+          <input type="number" min="0" max="${ch.total}" value="0" id="setup-${sid}-${ch.id}">
+          <label class="fam"><input type="checkbox" id="fam-${sid}-${ch.id}" ${ch.familiar?'checked':''}> familiar</label>
+        </div>`;
+    });
+    subjectsHtml += `
+      <div class="setup-sub">
+        <h3 style="font-size:15px;margin-bottom:6px;">${def.name} <span style="font-size:11px;color:var(--ink-soft);font-weight:400;">(exam ${def.exam})</span></h3>
+        ${rows}
+      </div>`;
+  });
+
+  app.innerHTML = `
+    <div class="cover">
+      <div class="eyebrow">New Account &middot; Opening Statement</div>
+      <h1>Study Passbook</h1>
+      <div class="sub">Enter what you've already completed per chapter. Leave at 0 if starting fresh. Check "familiar" for chapters you already know well \u2014 they'll be front-loaded first.</div>
+    </div>
+    <div class="card">
+      ${subjectsHtml}
+      <div class="note-box">Hard deadline for finishing all videos: <b>Aug 31, 2026</b>. Everything else (daily pace, ramp, revisions) is calculated fresh from today's real date every time you open this.</div>
+      <button class="primary" id="setup-submit" style="width:100%;padding:11px;font-size:12.5px;">Open Passbook</button>
+    </div>
+  `;
+  document.getElementById('setup-submit').addEventListener('click', ()=>{
+    SUBJECT_ORDER.forEach(sid=>{
+      const def = SUBJECT_DEFS[sid];
+      def.chapters.forEach(chDef=>{
+        const ch = state.subjects[sid].chapters.find(c=>c.id===chDef.id);
+        const completedInput = document.getElementById(`setup-${sid}-${chDef.id}`);
+        const famInput = document.getElementById(`fam-${sid}-${chDef.id}`);
+        let completed = parseInt(completedInput.value,10);
+        if(isNaN(completed) || completed<0) completed = 0;
+        completed = Math.min(completed, ch.total);
+        ch.familiar = famInput.checked;
+        const today = todayLogical();
+        for(let i=0;i<completed;i++){
+          ch.videos[i].status='practiced';
+          ch.videos[i].watchedOn=today;
+          ch.videos[i].practicedOn=today;
+        }
+        checkChapterCompletion(sid, ch);
+      });
+    });
+    state.setupDone = true;
+    state.startDate = todayLogical();
+    ensureBmPlanStart(state);
+    saveState();
+    showToast('Passbook opened');
+    render();
+  });
+}
+
+/* ============ RENDER: MAIN DASHBOARD ============ */
+function render(){
+  if(!state.setupDone){ renderSetup(); return; }
+  ensureRotation();
+
+  const today = todayLogical();
+  const daysLeft = daysLeftFromToday();
+  const remaining = totalRemainingUnits();
+  const totalVideos = SUBJECT_ORDER.reduce((s,sid)=>s+subjectTotalVideos(sid),0);
+  const streak = currentStreak();
+  const pace = Math.ceil(remaining/daysLeft);
+  const ramp = rampInfo();
+  const order = rotatedSubjectOrder();
+
+  let subjectsBlockHtml = '';
+  order.forEach(sid=>{
+    const def = SUBJECT_DEFS[sid];
+    const {target, list:todaysList} = getTodaysTaskList(sid);
+    const rangeStr = todaysList.length ? groupRanges(todaysList) : null;
+
+    let rowsHtml = '';
+    if(todaysList.length===0 && subjectRemainingUnits(sid)===0){
+      rowsHtml = `<div class="empty">All videos practiced for this subject. Only revisions remain.</div>`;
+    } else if(todaysList.length===0){
+      rowsHtml = `<div class="empty">Target met for today. Remaining videos are queued for upcoming days.</div>`;
+    } else {
+      todaysList.forEach(item=>{
+        const wBtnClass = item.status==='watched'||item.status==='practiced' ? 'on-watched':'';
+        const pBtnClass = item.status==='practiced' ? 'on-practiced':'';
+        const pillClass = `status-${item.status}`;
+        rowsHtml += `
+          <div class="video-row">
+            <span class="vname"><span class="status-pill ${pillClass}">${item.status}</span>${item.chapterName} \u2014 #${item.videoIndex+1}</span>
+            <span class="btns">
+              <button class="${wBtnClass}" onclick="toggleWatched('${sid}','${item.chapterId}',${item.videoIndex})" ${item.status==='practiced'?'disabled':''}>Watched</button>
+              <button class="${pBtnClass}" onclick="togglePracticed('${sid}','${item.chapterId}',${item.videoIndex})">Practiced</button>
+            </span>
+          </div>`;
+      });
+    }
+
+    subjectsBlockHtml += `
+      <div class="subject-block">
+        <div class="subject-title">
+          <span>${def.name}</span>
+          <span class="tag">today: ${target} video${target===1?'':'s'}</span>
+        </div>
+        ${rangeStr ? `<div class="range-line">Today's task: ${rangeStr}</div>` : ''}
+        ${rowsHtml}
+      </div>`;
+  });
+
+  // ledger table (account balance style)
+  let ledgerRows = '';
+  SUBJECT_ORDER.forEach(sid=>{
+    const def = SUBJECT_DEFS[sid];
+    state.subjects[sid].chapters.forEach(ch=>{
+      const practiced = ch.videos.filter(v=>v.status==='practiced').length;
+      const pct = Math.round((practiced/ch.total)*100);
+      ledgerRows += `
+        <tr class="${ch.familiar?'familiar':''}">
+          <td class="name">${def.short}: ${ch.name}${ch.external?' <span style="color:var(--red);font-size:9.5px;">(self-study)</span>':''}</td>
+          <td>${practiced}/${ch.total}</td>
+          <td><div class="bar"><div style="width:${pct}%"></div></div></td>
+          <td style="color:${ch.total-practiced===0?'var(--green)':'var(--red)'}">${ch.total-practiced===0?'settled':(ch.total-practiced)+' due'}</td>
+        </tr>`;
+    });
+  });
+
+  // revisions
+  const dueRevisions = state.revisions.filter(r=>!r.done && r.dueDate<=today);
+  let revHtml = '';
+  if(dueRevisions.length===0){
+    revHtml = `<div class="empty">No revisions due right now.</div>`;
+  } else {
+    dueRevisions.forEach((r)=>{
+      const realIdx = state.revisions.indexOf(r);
+      const overdue = r.dueDate < today;
+      const roundLabel = (r.totalCycles && r.totalCycles>1) ? ` \u00b7 round ${r.cycle||1}/${r.totalCycles}` : '';
+      revHtml += `
+        <div class="rev-item">
+          <span>${r.subjectName} \u2014 ${r.chapterName} <span class="${overdue?'overdue':''}">(due ${fmtDateHuman(r.dueDate)}${overdue?' \u00b7 overdue':''}${roundLabel})</span></span>
+          <button onclick="markRevisionDone(${realIdx})">Mark revised</button>
+        </div>`;
+    });
+  }
+
+  // recent completions
+  const recents = recentlyCompletedChapters(7);
+  let recentsHtml = recents.length
+    ? recents.map(r=>`<div class="rev-item"><span>${r.subject} \u2014 ${r.chapter}</span><span style="color:var(--ink-soft);font-size:10.5px;">${fmtDateHuman(r.on)}</span></div>`).join('')
+    : `<div class="empty">No chapters cleared in the last 7 days yet.</div>`;
+
+  const planItem = highestPriorityPendingItem();
+  const planB = planItem
+    ? `<div class="planb">If today mostly slips, the one <b>non-negotiable</b> task is: ${planItem}.</div>`
+    : `<div class="planb">All subjects are on target \u2014 nothing overdue right now.</div>`;
+
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div class="cover">
+      <div class="stamp"><span class="n">${streak}</span><span class="lbl">Day Streak</span></div>
+      <div class="eyebrow">${fmtDateHuman(today)} &middot; Ledger day resets 3:00 AM</div>
+      <h1>Study Passbook</h1>
+      <div class="sub">${totalVideos-remaining}/${totalVideos} videos practiced</div>
+      <div class="metrics">
+        <div class="metric"><div class="v">${remaining}</div><div class="l">Videos Left</div></div>
+        <div class="metric ${daysLeft<=10?'urgent':''}"><div class="v">${daysLeft}</div><div class="l">Days Left (Aug 31)</div></div>
+        <div class="metric ${pace>3?'urgent':''}"><div class="v">${pace}</div><div class="l">Required Pace/Day</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="idx">01</span> Sleep &amp; Wake Ramp</h2>
+      <div class="hint">Gradual shift toward sleeping by 12:00 AM and waking by 6:40 AM, 10 minutes every 2 days, anchored to the day you started (${fmtDateHuman(state.startDate)}).</div>
+      <div class="ramp-row">
+        <div class="ramp-box"><div class="t">${ramp.wake}</div><div class="l">Wake target today ${ramp.atWakeGoal?'\u2713 goal reached':''}</div></div>
+        <div class="ramp-box"><div class="t">${ramp.sleep}</div><div class="l">Sleep by tonight ${ramp.atSleepGoal?'\u2713 goal reached':''}</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="idx">02</span> Today's Ledger</h2>
+      <div class="hint">One video is the base unit. Log honestly \u2014 "Watched" and "Practiced" are separate steps, and only Practiced counts toward pace.</div>
+      ${subjectsBlockHtml}
+      ${planB}
+    </div>
+
+    <div class="card">
+      <h2><span class="idx">03</span> Revisions Due</h2>
+      <div class="hint">Auto-scheduled 4 days after a chapter is fully practiced. Redo problems, don't rewatch.</div>
+      ${revHtml}
+    </div>
+
+    <div class="card">
+      <h2><span class="idx">04</span> Recently Cleared</h2>
+      ${recentsHtml}
+    </div>
+
+    <div class="card">
+      <h2><span class="idx">05</span> Account Balance</h2>
+      <table class="ledger">
+        <thead><tr><th>Chapter</th><th>Practiced</th><th>Progress</th><th>Status</th></tr></thead>
+        <tbody>${ledgerRows}</tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2><span class="idx">06</span> Chapter Finish Forecast</h2>
+      <div class="hint">At today's required pace, this is when each remaining chapter is projected to be fully practiced. Recalculated fresh every time you open this \u2014 not a fixed schedule.</div>
+      <table class="ledger">
+        <thead><tr><th>Chapter</th><th>Left</th><th>Projected finish</th></tr></thead>
+        <tbody>${renderForecastRows()}</tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2><span class="idx">07</span> Week-by-Week Plan</h2>
+      <div class="hint">Which chapters should be fully practiced by the end of each week, given current pace.</div>
+      ${renderWeekPlanRows()}
+    </div>
+
+    <div class="card">
+      <h2><span class="idx">08</span> Daily Briefing for Claude</h2>
+      <div class="hint">Copy this and paste it into any Claude chat to get today's exact study blocks, timing, and a same-day Plan B if you slip.</div>
+      <textarea id="briefing-text" readonly style="width:100%;min-height:120px;font-family:'IBM Plex Mono';font-size:10.5px;background:var(--paper);border:1px solid var(--paper-line);border-radius:4px;padding:8px;color:var(--ink);">${generateBriefingText()}</textarea>
+      <button class="primary" id="copy-briefing-btn" style="margin-top:8px;width:100%;padding:10px;font-size:12px;">Copy Briefing</button>
+    </div>
+
+    <div class="footer-row">
+      <span>Saved locally in this browser \u00b7 won't sync across devices</span>
+      <span class="reset-wrap">
+        <input type="text" id="reset-confirm" placeholder="type RESET">
+        <button class="danger" id="reset-btn">Wipe &amp; Restart</button>
+      </span>
+    </div>
+  `;
+
+  document.getElementById('copy-briefing-btn').addEventListener('click', ()=>{
+    const ta = document.getElementById('briefing-text');
+    const finish = ()=>showToast('Copied \u2014 paste into a Claude chat');
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(ta.value).then(finish).catch(()=>{
+        ta.select(); document.execCommand('copy'); finish();
+      });
+    } else {
+      ta.select(); document.execCommand('copy'); finish();
+    }
+  });
+
+  document.getElementById('reset-btn').addEventListener('click', ()=>{
+    const val = document.getElementById('reset-confirm').value.trim();
+    if(val==='RESET'){ doReset(); showToast('Passbook reset'); }
+    else { showToast('Type RESET exactly to confirm'); }
+  });
+
+  if(loadFailedThisSession){
+    showToast('Could not read saved data \u2014 starting a session default (nothing was overwritten)');
+    loadFailedThisSession = false;
+  }
+}
+
+/* ============ INIT ============ */
+state = loadState();
+if(state.setupDone){
+  let needsSave = false;
+  if(migrateState(state)) needsSave = true;
+  if(ensureBmPlanStart(state)) needsSave = true;
+  if(needsSave) saveState();
+}
+render();
+</script>
 </body>
-
 </html>
